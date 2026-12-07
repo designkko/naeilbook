@@ -599,6 +599,74 @@
             <!-- JS로 관리 리스트 렌더링 -->
           </div>
         </div>
+
+        <!-- 목회자 명단 관리 (추가 / 삭제) -->
+        <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-sand">
+            <div>
+              <h3 class="font-serif-kr text-lg font-bold text-navy">
+                <i class="fa-solid fa-user-gear text-gold mr-2"></i>목회자 명단 관리 (추가 · 삭제)
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">새로 부임하신 목회자를 추가하거나 명단에서 삭제할 수 있습니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="adminRosterCount" class="text-xs font-bold text-slate-500">총 14명</span>
+              <button
+                type="button"
+                onclick="resetDefaultRoster()"
+                class="px-3 py-1.5 rounded-xl bg-ivory border border-sand text-xs font-semibold text-slate-600 hover:text-navy hover:border-gold transition"
+              >
+                <i class="fa-solid fa-rotate-left mr-1"></i>기본 명단 복원
+              </button>
+            </div>
+          </div>
+
+          <!-- 목회자 추가 폼 -->
+          <form onsubmit="handleAddPastor(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 bg-ivory/70 p-4 rounded-2xl border border-sand/80">
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold text-navy mb-1">직분 <span class="text-red-500">*</span></label>
+              <select
+                id="newPastorRole"
+                class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-navy"
+              >
+                <option value="부목사" selected>부목사</option>
+                <option value="담임목사">담임목사</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold text-navy mb-1">성함 <span class="text-red-500">*</span></label>
+              <input
+                id="newPastorName"
+                type="text"
+                required
+                placeholder="예: 홍길동"
+                class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm focus:outline-none focus:border-navy"
+              />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-navy mb-1">담당 교구 / 사역</label>
+              <input
+                id="newPastorDept"
+                type="text"
+                placeholder="예: 믿음2교구 / 청년부"
+                class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm focus:outline-none focus:border-navy"
+              />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button
+                type="submit"
+                class="w-full py-2 px-3 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navy-light transition"
+              >
+                <i class="fa-solid fa-user-plus mr-1 text-gold-light"></i>추가
+              </button>
+            </div>
+          </form>
+
+          <!-- 현재 목회자 명단 리스트 -->
+          <div id="pastorRosterManageList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- JS로 목회자 명단 관리 렌더링 -->
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -695,9 +763,10 @@
     const LIKED_KEY = 'naeil_vision_lib_liked_2027_v2';
     const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
     const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
+    const ROSTER_KEY = 'naeil_vision_lib_roster_2027';
     const REGISTER_PIN = '1234'; // 목회자 공통 등록암호 (고정값, 변경 불가)
 
-    const PASTORS_ROSTER = [
+    const DEFAULT_PASTORS_ROSTER = [
       { id: 'p-lee-kh', role: '담임목사', name: '이관형', titleLabel: '이관형 담임목사', department: '담임목사', photoUrl: '' },
       { id: 'p-joo-wi', role: '부목사', name: '주원일', titleLabel: '주원일 부목사', department: '선임 / 온유4교구 / 미목위원회', photoUrl: '' },
       { id: 'p-kim-dw', role: '부목사', name: '김동우', titleLabel: '김동우 부목사', department: '행정 / 믿음1교구 / 사랑부', photoUrl: '' },
@@ -748,6 +817,7 @@
     ];
 
     // 전역 상태 변수
+    let PASTORS_ROSTER = [];
     let books = [];
     let likedIds = new Set();
     let customPastorPhotos = {};
@@ -756,6 +826,7 @@
     let isPastorAuthenticated = false;
     let authPermissionType = ''; // 'register' | 'master'
     let pendingDeleteId = null;
+    let pendingDeletePastorId = null;
     let targetSinglePhotoPastor = null;
 
     // =========================================================
@@ -850,6 +921,7 @@
     // 3. 초기화 및 데이터 스토리지 관리
     // =========================================================
     function initApp() {
+      loadRoster();
       loadCustomPastorPhotos();
       loadBooks();
       loadLikedIds();
@@ -858,6 +930,29 @@
 
       if (window.location.hash === '#pastor') {
         switchPageMode('pastor');
+      }
+    }
+
+    function loadRoster() {
+      try {
+        const raw = localStorage.getItem(ROSTER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            PASTORS_ROSTER = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      PASTORS_ROSTER = DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
+      saveRoster();
+    }
+
+    function saveRoster() {
+      try {
+        localStorage.setItem(ROSTER_KEY, JSON.stringify(PASTORS_ROSTER));
+      } catch (e) {
+        console.error('명단 저장 오류:', e);
       }
     }
 
@@ -1038,10 +1133,154 @@
     // 5. 교인 열람 화면 렌더링
     // =========================================================
     function renderAll() {
+      updateRoleCounts();
       renderRosterChips();
       renderMemberCards();
       renderPastorPhotoStatusGrid();
       renderPastorManageList();
+      renderPastorRosterManageList();
+    }
+
+    function updateRoleCounts() {
+      const seniorCount = PASTORS_ROSTER.filter(p => p.role === '담임목사').length;
+      const assocCount = PASTORS_ROSTER.filter(p => p.role === '부목사').length;
+
+      const seniorBtn = document.querySelector('.filter-btn[data-filter="담임목사"]');
+      const assocBtn = document.querySelector('.filter-btn[data-filter="부목사"]');
+      if (seniorBtn) seniorBtn.textContent = `담임목사 (${seniorCount}명)`;
+      if (assocBtn) assocBtn.textContent = `부목사 (${assocCount}명)`;
+
+      const roleSelect = document.getElementById('inputRole');
+      if (roleSelect) {
+        const seniorOpt = roleSelect.querySelector('option[value="담임목사"]');
+        const assocOpt = roleSelect.querySelector('option[value="부목사"]');
+        if (seniorOpt) seniorOpt.textContent = `담임목사 (${seniorCount}명)`;
+        if (assocOpt) assocOpt.textContent = `부목사 (${assocCount}명)`;
+      }
+    }
+
+    function renderPastorRosterManageList() {
+      const container = document.getElementById('pastorRosterManageList');
+      const countEl = document.getElementById('adminRosterCount');
+      if (!container || !countEl) return;
+
+      countEl.textContent = `총 ${PASTORS_ROSTER.length}명`;
+
+      if (PASTORS_ROSTER.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-slate-500 text-center py-6">등록된 목회자가 없습니다. 위에서 추가해 주세요.</p>`;
+        return;
+      }
+
+      container.innerHTML = PASTORS_ROSTER.map(p => {
+        const isConfirming = pendingDeletePastorId === p.id;
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-ivory/70 border border-sand">
+            <div class="flex items-center gap-3 min-w-0">
+              ${generatePastorAvatarHTML(p.name, p.role, 'w-10 h-10')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-navy">${escapeHTML(p.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    p.role === '담임목사' ? 'bg-navy text-gold-light' : 'bg-gold-pale text-navy'
+                  }">${escapeHTML(p.role)}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHTML(p.department || '담당 사역 미입력')}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="requestDeletePastor('${escapeHTML(p.id)}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
+                isConfirming
+                  ? 'bg-red-600 text-white'
+                  : 'bg-white border border-sand text-red-600 hover:bg-red-50'
+              }"
+            >
+              <i class="fa-solid fa-user-minus mr-1"></i>${isConfirming ? '삭제 확정' : '삭제'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddPastor(e) {
+      e.preventDefault();
+      const role = document.getElementById('newPastorRole').value;
+      const name = document.getElementById('newPastorName').value.trim();
+      const department = document.getElementById('newPastorDept').value.trim();
+
+      if (!name) {
+        showToast('목사님 성함을 입력해 주세요.');
+        return;
+      }
+
+      const exists = PASTORS_ROSTER.some(p => p.role === role && p.name === name);
+      if (exists) {
+        showToast(`이미 명단에 등록된 ${name} ${role}님입니다.`);
+        return;
+      }
+
+      const newPastor = {
+        id: 'p-' + Date.now(),
+        role,
+        name,
+        titleLabel: `${name} ${role}`,
+        department: department || role,
+        photoUrl: ''
+      };
+
+      if (role === '담임목사') {
+        PASTORS_ROSTER.unshift(newPastor);
+      } else {
+        PASTORS_ROSTER.push(newPastor);
+      }
+
+      saveRoster();
+      document.getElementById('newPastorName').value = '';
+      document.getElementById('newPastorDept').value = '';
+
+      const currentRole = document.getElementById('inputRole').value;
+      populatePastorSelect(currentRole);
+      renderAll();
+      showToast(`${name} ${role}님이 명단에 추가되었습니다.`);
+    }
+
+    function requestDeletePastor(pastorId) {
+      if (pendingDeletePastorId === pastorId) {
+        const target = PASTORS_ROSTER.find(p => p.id === pastorId);
+        PASTORS_ROSTER = PASTORS_ROSTER.filter(p => p.id !== pastorId);
+        if (target) {
+          books = books.filter(b => !(b.role === target.role && b.pastorName === target.name));
+          saveBooks();
+        }
+        pendingDeletePastorId = null;
+        saveRoster();
+        const currentRole = document.getElementById('inputRole').value;
+        populatePastorSelect(currentRole);
+        renderAll();
+        showToast(target ? `${target.name} ${target.role}님이 명단에서 삭제되었습니다.` : '목회자가 삭제되었습니다.');
+      } else {
+        pendingDeletePastorId = pastorId;
+        renderPastorRosterManageList();
+        showToast('삭제 확인을 위해 [삭제 확정] 버튼을 한 번 더 눌러주세요.');
+        setTimeout(() => {
+          if (pendingDeletePastorId === pastorId) {
+            pendingDeletePastorId = null;
+            renderPastorRosterManageList();
+          }
+        }, 4000);
+      }
+    }
+
+    function resetDefaultRoster() {
+      if (!confirm('목회자 명단을 초기 기본 명단(14명)으로 복원하시겠습니까?')) return;
+      PASTORS_ROSTER = DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
+      pendingDeletePastorId = null;
+      saveRoster();
+      const currentRole = document.getElementById('inputRole').value;
+      populatePastorSelect(currentRole);
+      renderAll();
+      showToast('기본 목회자 명단(14명)으로 복원되었습니다.');
     }
 
     function renderPastorPhotoStatusGrid() {
@@ -1672,8 +1911,9 @@
 
     function exportBackupJson() {
       const payload = {
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
+        roster: PASTORS_ROSTER,
         books,
         customPastorPhotos
       };
@@ -1701,12 +1941,17 @@
             showToast('올바른 백업 JSON 파일이 아닙니다.');
             return;
           }
+          if (Array.isArray(data.roster)) {
+            PASTORS_ROSTER = data.roster;
+            saveRoster();
+          }
           books = data.books;
           if (data.customPastorPhotos && typeof data.customPastorPhotos === 'object') {
             customPastorPhotos = data.customPastorPhotos;
             saveCustomPastorPhotos();
           }
           saveBooks();
+          populatePastorSelect(document.getElementById('inputRole').value);
           renderAll();
           showToast(`총 ${books.length}권의 추천 도서 데이터를 복원했습니다.`);
         } catch (err) {
