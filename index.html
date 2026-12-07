@@ -1846,9 +1846,14 @@
         return;
       }
 
+      const pageUrl = window.location.protocol.startsWith('http')
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://designkko.github.io/2027-book-curation/';
+
       const lines = [
         '📖 [2027 내일교회 목회자 신년 추천 도서]',
-        '내일비전센터 4층 내일비전도서관 (http://lib.naeil.kr)',
+        `큐레이션 홈페이지: ${pageUrl}`,
+        '도서관 소장검색: http://lib.naeil.kr (내일비전센터 4층)',
         ''
       ];
 
