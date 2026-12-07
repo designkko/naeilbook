@@ -195,10 +195,6 @@
           <div id="roleFilterButtons" class="flex items-center gap-1.5">
             <!-- JS로 전체 보기 + 동적 직분 탭 렌더링 -->
           </div>
-          <label class="inline-flex items-center gap-1.5 ml-2 text-xs text-slate-600 cursor-pointer shrink-0 select-none">
-            <input id="showPendingToggle" type="checkbox" checked onchange="renderMemberCards()" class="rounded border-sand text-navy focus:ring-gold" />
-            <span>선정 중 목회자 함께 보기</span>
-          </label>
         </div>
 
         <!-- 검색 입력창 -->
@@ -208,7 +204,7 @@
             id="searchInput"
             type="text"
             oninput="renderMemberCards()"
-            placeholder="목사님 성함, 도서명, 저자 검색..."
+            placeholder="성함, 도서명, 저자 검색..."
             class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-sand text-xs sm:text-sm focus:outline-none focus:border-gold"
           />
         </div>
@@ -3198,7 +3194,6 @@
       const grid = document.getElementById('memberBooksGrid');
       if (!grid) return;
 
-      const showPending = document.getElementById('showPendingToggle')?.checked ?? true;
       const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
       const bookMap = new Map();
@@ -3209,7 +3204,7 @@
       const items = PASTORS_ROSTER.filter(p => {
         if (currentRoleFilter !== 'ALL' && p.role !== currentRoleFilter) return false;
         const book = bookMap.get(`${p.role}:${p.name}`);
-        if (!book && !showPending) return false;
+        if (!book) return false;
 
         if (query) {
           const haystack = [
