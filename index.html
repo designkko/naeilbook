@@ -1264,7 +1264,10 @@
         <div class="w-24 sm:w-28 aspect-[3/4] rounded-r-xl rounded-l-sm book-3d shrink-0 ${t.bg} ${t.text} p-3 pl-4 flex flex-col justify-between border ${t.border}">
           <span class="text-[8px] font-bold tracking-widest uppercase ${t.accent}">NAEIL LIBRARY</span>
           <p class="font-serif-kr font-bold text-xs leading-snug line-clamp-4 break-keep">${escapeHTML(book.bookTitle)}</p>
-          <span class="text-[10px] opacity-85 truncate">${escapeHTML(book.author)}</span>
+          <div class="min-w-0">
+            <p class="text-[10px] opacity-85 truncate">${escapeHTML(book.author)}</p>
+            ${book.publisher ? `<p class="text-[9px] opacity-70 truncate mt-0.5">${escapeHTML(book.publisher)}</p>` : ''}
+          </div>
         </div>
       `;
     }
