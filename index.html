@@ -123,13 +123,14 @@
           </button>
         </nav>
 
-        <!-- 마스터 암호 설정 버튼 -->
+        <!-- 암호 및 안내 설정 버튼 -->
         <button
           onclick="openMasterPinModal()"
-          title="마스터 암호 설정"
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-sand text-slate-500 hover:text-navy hover:border-gold flex items-center justify-center transition shadow-2xs"
+          title="암호 및 안내 설정"
+          class="px-2.5 sm:px-3 h-9 sm:h-10 rounded-xl bg-white border border-sand text-slate-600 hover:text-navy hover:border-gold flex items-center justify-center gap-1.5 transition shadow-2xs text-xs font-bold"
         >
           <i class="fa-solid fa-gear text-sm"></i>
+          <span class="hidden sm:inline">암호 설정</span>
         </button>
       </div>
     </div>
@@ -382,6 +383,17 @@
             >
               <i class="fa-solid fa-lock mr-1"></i>잠금
             </button>
+          </div>
+        </div>
+
+        <!-- 관리자 안내메세지 배너 -->
+        <div id="adminNoticeBanner" class="hidden bg-gold-pale/70 border border-gold/40 rounded-3xl p-4 sm:p-5 flex items-start gap-3 shadow-2xs">
+          <div class="w-9 h-9 rounded-2xl bg-gold/20 text-navy flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-bullhorn text-sm"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-navy mb-1">안내메세지</p>
+            <p id="adminNoticeText" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words"></p>
           </div>
         </div>
 
@@ -691,67 +703,152 @@
   </main>
 
   <!-- =========================================================
-       마스터 암호 설정 모달 (등록암호는 고정·변경 불가)
+       [뷰 3] 관리자 설정 페이지 (암호 변경 & 안내메세지 설정)
+  ========================================================== -->
+  <main id="settingsPageView" class="hidden flex-1 py-8 sm:py-12">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
+      <!-- 상단 헤더 -->
+      <div class="bg-white rounded-3xl border border-sand p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-navy text-gold-light flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-sliders text-lg"></i>
+          </div>
+          <div>
+            <h2 class="font-serif-kr text-lg sm:text-xl font-bold text-navy">관리자 설정 페이지</h2>
+            <p class="text-xs text-slate-500 mt-0.5">도서등록/관리 안내메세지 및 마스터 암호를 설정합니다.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            onclick="switchPageMode('pastor')"
+            class="px-3.5 py-2 rounded-xl bg-ivory border border-sand text-xs font-bold text-navy hover:bg-gold-pale transition"
+          >
+            도서등록/관리로 이동
+          </button>
+          <button
+            onclick="switchPageMode('member')"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition"
+          >
+            교인 열람
+          </button>
+        </div>
+      </div>
+
+      <!-- 1) 안내메세지 설정 -->
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-bullhorn text-gold"></i>
+          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">도서등록/관리 안내메세지</h3>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">여기에 입력한 안내메세지는 <strong>도서등록/관리</strong> 상단에 표시되며, DB 연결 시 모든 기기에 실시간 반영됩니다.</p>
+        <form onsubmit="handleSaveNotice(event)" class="space-y-3.5">
+          <textarea
+            id="settingsNoticeInput"
+            rows="4"
+            placeholder="예: 2027년 신년 북큐레이션 도서는 12월 20일까지 등록해 주세요. 문의: 도서관"
+            class="w-full px-4 py-3 rounded-2xl border border-sand text-sm leading-relaxed focus:outline-none focus:border-navy"
+          ></textarea>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onclick="handleClearNotice()"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition"
+            >
+              안내메세지 비우기
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition"
+            >
+              <i class="fa-solid fa-check mr-1 text-gold-light"></i>안내메세지 저장
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 2) 마스터 암호 변경 -->
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-key text-gold"></i>
+          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">마스터 암호 변경</h3>
+        </div>
+        <div class="bg-ivory rounded-2xl p-3.5 border border-sand mb-4 text-xs text-slate-600 space-y-1">
+          <p><strong class="text-navy">• 목회자 등록암호:</strong> 보안 정책상 고정(1234)되어 변경할 수 없습니다.</p>
+          <p><strong class="text-navy">• 마스터 암호:</strong> 설정 페이지 및 도서등록/관리 전체 권한 암호입니다. (초기값: 0000)</p>
+        </div>
+        <form onsubmit="handleChangeMasterPin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 (4~12자리)</label>
+            <input
+              id="newMasterPinInput"
+              type="password"
+              inputmode="numeric"
+              minlength="4"
+              maxlength="12"
+              required
+              placeholder="새 마스터 암호 입력"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 확인</label>
+            <input
+              id="confirmMasterPinInput"
+              type="password"
+              inputmode="numeric"
+              minlength="4"
+              maxlength="12"
+              required
+              placeholder="새 마스터 암호 다시 입력"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+            />
+          </div>
+          <p id="masterPinError" class="hidden text-xs text-red-600 font-semibold"></p>
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition">
+              마스터 암호 변경
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       설정 페이지 암호 인증 모달
   ========================================================== -->
   <div id="masterPinModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl border border-sand max-w-md w-full p-6 sm:p-7 shadow-xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif-kr text-lg font-bold text-navy">암호 설정 안내</h3>
+        <h3 class="font-serif-kr text-lg font-bold text-navy">설정 페이지 암호 확인</h3>
         <button onclick="closeMasterPinModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="bg-ivory rounded-2xl p-3.5 border border-sand mb-5 text-xs text-slate-600 space-y-1">
-        <p><strong class="text-navy">• 목회자 등록암호:</strong> 보안 정책상 고정되어 변경할 수 없습니다.</p>
-        <p><strong class="text-navy">• 마스터 암호:</strong> 도서 등록·수정·삭제 전체 권한을 가지며 아래에서 변경할 수 있습니다. (초기값: 0000)</p>
-      </div>
+      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+        설정된 마스터 암호를 입력하면 <strong>암호 변경 및 안내메세지 설정 페이지</strong>로 이동합니다. <span class="text-slate-400">(초기 암호: 0000)</span>
+      </p>
 
-      <form onsubmit="handleChangeMasterPin(event)" class="space-y-3.5">
+      <form onsubmit="handleVerifySettingsPin(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-navy mb-1">현재 마스터 암호</label>
+          <label class="block text-xs font-bold text-navy mb-1">설정된 마스터 암호</label>
           <input
-            id="currentMasterPinInput"
+            id="verifySettingsPinInput"
             type="password"
             inputmode="numeric"
             required
-            placeholder="현재 마스터 암호 입력"
+            placeholder="마스터 암호 입력"
             class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
           />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 (4~12자리)</label>
-          <input
-            id="newMasterPinInput"
-            type="password"
-            inputmode="numeric"
-            minlength="4"
-            maxlength="12"
-            required
-            placeholder="새 마스터 암호 입력"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 확인</label>
-          <input
-            id="confirmMasterPinInput"
-            type="password"
-            inputmode="numeric"
-            minlength="4"
-            maxlength="12"
-            required
-            placeholder="새 마스터 암호 다시 입력"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
-          />
-        </div>
-        <p id="masterPinError" class="hidden text-xs text-red-600 font-semibold"></p>
+        <p id="verifySettingsPinError" class="hidden text-xs text-red-600 font-semibold"></p>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeMasterPinModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600">
             취소
           </button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
-            마스터 암호 변경
+            설정 페이지로 이동
           </button>
         </div>
       </form>
@@ -852,6 +949,7 @@
     const STORAGE_KEY = 'naeil_vision_lib_curation_2027_v2';
     const LIKED_KEY = 'naeil_vision_lib_liked_2027_v2';
     const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
+    const NOTICE_KEY = 'naeil_vision_lib_notice_2027';
     const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
     const ROSTER_KEY = 'naeil_vision_lib_roster_2027';
     const FIREBASE_CONFIG_KEY = 'naeil_vision_lib_firebase_config_2027';
@@ -894,7 +992,9 @@
     let currentRoleFilter = 'ALL';
     let currentCoverMode = 'theme';
     let isPastorAuthenticated = false;
+    let isSettingsAuthenticated = false;
     let authPermissionType = ''; // 'register' | 'master'
+    let adminNotice = '';
     let pendingDeleteId = null;
     let pendingDeletePastorId = null;
     let targetSinglePhotoPastor = null;
@@ -998,6 +1098,7 @@
       loadCustomPastorPhotos();
       loadBooks();
       loadLikedIds();
+      loadAdminNotice();
       populatePastorSelect('부목사');
       renderAll();
       initFirebaseIfConfigured();
@@ -1133,10 +1234,18 @@
         console.error('Firestore 사진 동기화 오류:', err);
       });
 
-      // 4) 마스터 암호 동기화
+      // 4) 마스터 암호 및 안내메세지 동기화
       const unsubConfig = firestoreDb.collection('curation_2027_meta').doc('config').onSnapshot(doc => {
-        if (doc.exists && doc.data().masterPin) {
-          localStorage.setItem(MASTER_PIN_KEY, doc.data().masterPin);
+        if (doc.exists) {
+          const data = doc.data() || {};
+          if (data.masterPin) {
+            localStorage.setItem(MASTER_PIN_KEY, data.masterPin);
+          }
+          if (typeof data.noticeMessage === 'string') {
+            adminNotice = data.noticeMessage;
+            localStorage.setItem(NOTICE_KEY, adminNotice);
+            renderAdminNotice();
+          }
         }
       }, () => {});
 
@@ -1206,7 +1315,10 @@
         for (const [key, dataUrl] of Object.entries(customPastorPhotos)) {
           await syncPhotoToCloud(key, dataUrl);
         }
-        await firestoreDb.collection('curation_2027_meta').doc('config').set({ masterPin: getMasterPin() });
+        await firestoreDb.collection('curation_2027_meta').doc('config').set({
+          masterPin: getMasterPin(),
+          noticeMessage: adminNotice
+        }, { merge: true });
         showToast(`현재 데이터(도서 ${books.length}권, 명단 ${PASTORS_ROSTER.length}명)를 DB에 업로드했습니다!`);
       } catch (e) {
         console.error('일괄 업로드 오류:', e);
@@ -1370,20 +1482,63 @@
     // =========================================================
     // 4. 페이지 전환 및 인증 로직 (등록암호 고정 / 마스터 암호 변경)
     // =========================================================
+    function loadAdminNotice() {
+      adminNotice = localStorage.getItem(NOTICE_KEY) || '';
+      renderAdminNotice();
+    }
+
+    function renderAdminNotice() {
+      const banner = document.getElementById('adminNoticeBanner');
+      const textEl = document.getElementById('adminNoticeText');
+      const settingsInput = document.getElementById('settingsNoticeInput');
+      if (settingsInput && document.activeElement !== settingsInput) {
+        settingsInput.value = adminNotice;
+      }
+      if (!banner || !textEl) return;
+      if (adminNotice.trim()) {
+        textEl.textContent = adminNotice;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function saveAdminNotice(nextNotice) {
+      adminNotice = (nextNotice || '').trim();
+      localStorage.setItem(NOTICE_KEY, adminNotice);
+      renderAdminNotice();
+      if (firestoreDb) {
+        firestoreDb.collection('curation_2027_meta').doc('config').set({ noticeMessage: adminNotice }, { merge: true }).catch(() => {});
+      }
+    }
+
     function switchPageMode(mode) {
       const memberView = document.getElementById('memberPageView');
       const pastorView = document.getElementById('pastorPageView');
+      const settingsView = document.getElementById('settingsPageView');
       const navMemberBtn = document.getElementById('navMemberBtn');
       const navPastorBtn = document.getElementById('navPastorBtn');
 
-      if (mode === 'pastor') {
-        memberView.classList.add('hidden');
+      memberView.classList.add('hidden');
+      pastorView.classList.add('hidden');
+      if (settingsView) settingsView.classList.add('hidden');
+
+      if (mode === 'settings' && isSettingsAuthenticated) {
+        if (settingsView) settingsView.classList.remove('hidden');
+        navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        const noticeInput = document.getElementById('settingsNoticeInput');
+        if (noticeInput) noticeInput.value = adminNotice;
+        document.getElementById('newMasterPinInput').value = '';
+        document.getElementById('confirmMasterPinInput').value = '';
+        document.getElementById('masterPinError').classList.add('hidden');
+      } else if (mode === 'pastor') {
         pastorView.classList.remove('hidden');
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
         navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
         updatePastorPageAuthUI();
+        renderAdminNotice();
       } else {
-        pastorView.classList.add('hidden');
         memberView.classList.remove('hidden');
         navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
@@ -1436,6 +1591,7 @@
 
     function lockPastorWorkspace() {
       isPastorAuthenticated = false;
+      isSettingsAuthenticated = false;
       authPermissionType = '';
       resetPastorInlineForm();
       updatePastorPageAuthUI();
@@ -1443,29 +1599,54 @@
     }
 
     function openMasterPinModal() {
-      document.getElementById('currentMasterPinInput').value = '';
-      document.getElementById('newMasterPinInput').value = '';
-      document.getElementById('confirmMasterPinInput').value = '';
-      document.getElementById('masterPinError').classList.add('hidden');
+      if (isSettingsAuthenticated) {
+        switchPageMode('settings');
+        return;
+      }
+      document.getElementById('verifySettingsPinInput').value = '';
+      document.getElementById('verifySettingsPinError').classList.add('hidden');
       document.getElementById('masterPinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('verifySettingsPinInput').focus(), 50);
     }
 
     function closeMasterPinModal() {
       document.getElementById('masterPinModal').classList.add('hidden');
     }
 
+    function handleVerifySettingsPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('verifySettingsPinInput').value.trim();
+      const err = document.getElementById('verifySettingsPinError');
+      if (entered !== getMasterPin()) {
+        err.textContent = '설정된 마스터 암호가 일치하지 않습니다.';
+        err.classList.remove('hidden');
+        return;
+      }
+      isSettingsAuthenticated = true;
+      closeMasterPinModal();
+      switchPageMode('settings');
+      showToast('설정 페이지로 이동했습니다.');
+    }
+
+    function handleSaveNotice(e) {
+      e.preventDefault();
+      const val = document.getElementById('settingsNoticeInput').value;
+      saveAdminNotice(val);
+      showToast(val.trim() ? '안내메세지가 저장되었습니다.' : '안내메세지가 비워졌습니다.');
+    }
+
+    function handleClearNotice() {
+      document.getElementById('settingsNoticeInput').value = '';
+      saveAdminNotice('');
+      showToast('안내메세지가 삭제되었습니다.');
+    }
+
     function handleChangeMasterPin(e) {
       e.preventDefault();
-      const curr = document.getElementById('currentMasterPinInput').value.trim();
       const next = document.getElementById('newMasterPinInput').value.trim();
       const conf = document.getElementById('confirmMasterPinInput').value.trim();
       const err = document.getElementById('masterPinError');
 
-      if (curr !== getMasterPin()) {
-        err.textContent = '현재 마스터 암호가 일치하지 않습니다.';
-        err.classList.remove('hidden');
-        return;
-      }
       if (next.length < 4) {
         err.textContent = '새 마스터 암호는 4자리 이상 입력해 주세요.';
         err.classList.remove('hidden');
@@ -1477,11 +1658,13 @@
         return;
       }
 
+      err.classList.add('hidden');
       localStorage.setItem(MASTER_PIN_KEY, next);
       if (firestoreDb) {
         firestoreDb.collection('curation_2027_meta').doc('config').set({ masterPin: next }, { merge: true }).catch(() => {});
       }
-      closeMasterPinModal();
+      document.getElementById('newMasterPinInput').value = '';
+      document.getElementById('confirmMasterPinInput').value = '';
       showToast('마스터 암호가 성공적으로 변경되었습니다.');
     }
 
