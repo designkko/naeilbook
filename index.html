@@ -462,6 +462,16 @@
                   />
                 </div>
               </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-navy mb-1.5">도서관 소장확인 링크 (선택)</label>
+                <input
+                  id="inputLibraryUrl"
+                  type="url"
+                  placeholder="비워두면 기본 주소(http://lib.naeil.kr)로 연결됩니다"
+                  class="w-full px-4 py-2.5 rounded-2xl border border-sand text-sm focus:outline-none focus:border-navy"
+                />
+              </div>
             </div>
 
             <!-- 3단계: 북커버 설정 -->
@@ -2985,6 +2995,7 @@
       const author = document.getElementById('inputAuthor').value.trim();
       const publisher = document.getElementById('inputPublisher').value.trim();
       const callNumber = document.getElementById('inputCallNumber').value.trim();
+      const libraryUrl = document.getElementById('inputLibraryUrl').value.trim();
       const recommendation = document.getElementById('inputRecommendation').value.trim();
       const selectedTheme = document.querySelector('input[name="coverTheme"]:checked')?.value || 'navy';
       const coverUrl = currentCoverMode === 'url' ? document.getElementById('inputCoverUrl').value.trim() : '';
@@ -3008,6 +3019,7 @@
             author,
             publisher,
             callNumber,
+            libraryUrl,
             coverTheme: selectedTheme,
             coverUrl,
             recommendation
@@ -3028,6 +3040,7 @@
           author,
           publisher,
           callNumber,
+          libraryUrl,
           coverTheme: selectedTheme,
           coverUrl,
           recommendation,
@@ -3060,6 +3073,7 @@
         document.getElementById('inputAuthor').value = book.author || '';
         document.getElementById('inputPublisher').value = book.publisher || '';
         document.getElementById('inputCallNumber').value = book.callNumber || '';
+        document.getElementById('inputLibraryUrl').value = book.libraryUrl || '';
         document.getElementById('inputRecommendation').value = book.recommendation || '';
         updateCharCount();
 
@@ -3081,6 +3095,7 @@
         document.getElementById('inputAuthor').value = '';
         document.getElementById('inputPublisher').value = '';
         document.getElementById('inputCallNumber').value = '';
+        document.getElementById('inputLibraryUrl').value = '';
         document.getElementById('inputRecommendation').value = '';
         document.getElementById('inputCoverUrl').value = '';
         setCoverMode('theme');
@@ -3366,7 +3381,7 @@
                 <span>은혜돼요 ${book.likes || 0}</span>
               </button>
               <a
-                href="http://lib.naeil.kr"
+                href="${escapeHTML(book.libraryUrl || 'http://lib.naeil.kr')}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-xs font-semibold text-navy hover:text-gold transition"
