@@ -2968,8 +2968,8 @@
         if (!book) {
           return `
             <article class="bg-white/70 rounded-3xl border border-dashed border-sand p-6 flex flex-col justify-between">
-              <div class="flex items-center gap-3 mb-4">
-                ${generatePastorAvatarHTML(p.name, p.role, 'w-11 h-11')}
+              <div class="flex items-center gap-3.5 mb-4">
+                ${generatePastorAvatarHTML(p.name, p.role, 'w-14 h-14')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="font-bold text-sm text-navy">${escapeHTML(p.name)}</span>
@@ -2992,8 +2992,8 @@
           <article class="bg-white rounded-3xl border border-sand p-6 shadow-2xs hover:shadow-md hover:border-gold/50 transition flex flex-col justify-between">
             <div>
               <!-- 목회자 프로필 헤더 -->
-              <div class="flex items-center gap-3 pb-4 mb-4 border-b border-sand/70">
-                ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-11 h-11')}
+              <div class="flex items-center gap-3.5 pb-4 mb-4 border-b border-sand/70">
+                ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-14 h-14')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="font-bold text-sm text-navy">${escapeHTML(book.pastorName)}</span>
