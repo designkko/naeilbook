@@ -2168,33 +2168,55 @@
       renderAll();
     }
 
+    function applyBookToForm(book) {
+      if (book) {
+        document.getElementById('editingBookId').value = book.id;
+        document.getElementById('inputDepartment').value = book.department || '';
+        document.getElementById('inputBookTitle').value = book.bookTitle || '';
+        document.getElementById('inputAuthor').value = book.author || '';
+        document.getElementById('inputPublisher').value = book.publisher || '';
+        document.getElementById('inputCallNumber').value = book.callNumber || '';
+        document.getElementById('inputRecommendation').value = book.recommendation || '';
+        updateCharCount();
+
+        if (book.coverUrl) {
+          setCoverMode('url');
+          document.getElementById('inputCoverUrl').value = book.coverUrl;
+        } else {
+          setCoverMode('theme');
+          const radio = document.querySelector(`input[name="coverTheme"][value="${book.coverTheme || 'navy'}"]`);
+          if (radio) radio.checked = true;
+        }
+
+        document.getElementById('formSectionTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-gold mr-2"></i>${escapeHTML(book.pastorName)} 목사님 추천 도서 수정`;
+        document.getElementById('submitBookBtn').innerHTML = `<i class="fa-solid fa-check mr-1.5 text-gold-light"></i>수정 내용 저장`;
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('editingBookId').value = '';
+        document.getElementById('inputBookTitle').value = '';
+        document.getElementById('inputAuthor').value = '';
+        document.getElementById('inputPublisher').value = '';
+        document.getElementById('inputCallNumber').value = '';
+        document.getElementById('inputRecommendation').value = '';
+        document.getElementById('inputCoverUrl').value = '';
+        setCoverMode('theme');
+        const defaultRadio = document.querySelector('input[name="coverTheme"][value="navy"]');
+        if (defaultRadio) defaultRadio.checked = true;
+        updateCharCount();
+
+        document.getElementById('formSectionTitle').innerHTML = `<i class="fa-solid fa-book-medical text-gold mr-2"></i>새 추천 도서 등록하기`;
+        document.getElementById('submitBookBtn').innerHTML = `<i class="fa-solid fa-check mr-1.5 text-gold-light"></i>추천 도서 등록 완료`;
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+      }
+    }
+
     function startEditBook(bookId) {
       const book = books.find(b => b.id === bookId);
       if (!book) return;
 
-      document.getElementById('editingBookId').value = book.id;
       document.getElementById('inputRole').value = book.role;
       populatePastorSelect(book.role, book.pastorName);
-      document.getElementById('inputDepartment').value = book.department || '';
-      document.getElementById('inputBookTitle').value = book.bookTitle;
-      document.getElementById('inputAuthor').value = book.author;
-      document.getElementById('inputPublisher').value = book.publisher || '';
-      document.getElementById('inputCallNumber').value = book.callNumber || '';
-      document.getElementById('inputRecommendation').value = book.recommendation;
-      updateCharCount();
-
-      if (book.coverUrl) {
-        setCoverMode('url');
-        document.getElementById('inputCoverUrl').value = book.coverUrl;
-      } else {
-        setCoverMode('theme');
-        const radio = document.querySelector(`input[name="coverTheme"][value="${book.coverTheme || 'navy'}"]`);
-        if (radio) radio.checked = true;
-      }
-
-      document.getElementById('formSectionTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-gold mr-2"></i>${escapeHTML(book.pastorName)} 목사님 추천 도서 수정`;
-      document.getElementById('submitBookBtn').innerHTML = `<i class="fa-solid fa-check mr-1.5 text-gold-light"></i>수정 내용 저장`;
-      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      applyBookToForm(book);
 
       document.getElementById('pastorBookForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -2573,9 +2595,11 @@
       const name = document.getElementById('inputPastorName').value;
       const pastor = PASTORS_ROSTER.find(p => p.role === role && p.name === name);
       const deptInput = document.getElementById('inputDepartment');
-      if (deptInput && pastor) {
-        deptInput.value = pastor.department || '';
+      if (deptInput) {
+        deptInput.value = pastor ? (pastor.department || '') : '';
       }
+      const existingBook = books.find(b => b.role === role && b.pastorName === name);
+      applyBookToForm(existingBook || null);
       updatePastorPhotoPreview();
     }
 
