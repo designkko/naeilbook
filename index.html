@@ -2244,6 +2244,7 @@
 
       container.innerHTML = books.map(book => {
         const isConfirming = pendingDeleteId === book.id;
+        const metaLine = [book.author, book.publisher, book.recommendation].filter(Boolean).map(escapeHTML).join(' · ');
         return `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-ivory/70 border border-sand">
             <div class="flex items-center gap-3 min-w-0">
@@ -2254,7 +2255,7 @@
                   <span class="text-xs text-slate-400">|</span>
                   <span class="font-serif-kr font-bold text-sm text-navy truncate">『${escapeHTML(book.bookTitle)}』</span>
                 </div>
-                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(book.author)} · ${escapeHTML(book.recommendation)}</p>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${metaLine}</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
