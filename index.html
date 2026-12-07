@@ -142,6 +142,10 @@
     <!-- 히어로 배너 섹션 -->
     <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-10 sm:py-14">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <!-- 메인 상단 배너 이미지 -->
+        <div id="heroTopImageBox" class="hidden mb-6 overflow-hidden rounded-3xl border border-sand shadow-sm bg-white">
+          <img id="heroTopImage" src="" alt="메인 상단 배너 이미지" class="w-full max-h-80 object-cover block" />
+        </div>
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-sand text-xs font-semibold text-navy mb-4 shadow-2xs">
             <span class="w-2 h-2 rounded-full bg-gold"></span>
@@ -678,6 +682,49 @@
         </form>
       </div>
 
+      <!-- 1-B) 메인 상단 배너 이미지 설정 -->
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-image text-gold"></i>
+          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">메인 상단 배너 이미지</h3>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">메인 화면 상단(‘2027 새해, 말씀과 독서로…’ 위쪽)에 표시할 이미지를 등록할 수 있습니다. (파일 업로드 또는 URL 입력)</p>
+
+        <div id="settingsHeroBannerPreviewBox" class="hidden mb-4 overflow-hidden rounded-2xl border border-sand bg-ivory">
+          <img id="settingsHeroBannerPreview" src="" alt="배너 미리보기" class="w-full max-h-48 object-cover block" />
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition">
+              <i class="fa-solid fa-upload mr-1.5 text-gold-light"></i>이미지 파일 선택
+              <input type="file" id="heroBannerFileInput" accept="image/*" onchange="handleHeroBannerFileUpload(event)" class="hidden" />
+            </label>
+            <button
+              type="button"
+              onclick="handleClearHeroBanner()"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition"
+            >
+              배너 이미지 삭제
+            </button>
+          </div>
+          <form onsubmit="handleHeroBannerUrlSave(event)" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="settingsHeroBannerUrlInput"
+              type="url"
+              placeholder="또는 이미지 주소(URL) 입력 (예: https://...)"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+            />
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-gold-pale/90 border border-gold/40 text-navy text-xs font-bold hover:bg-gold-light/60 transition shrink-0"
+            >
+              URL 저장
+            </button>
+          </form>
+        </div>
+      </div>
+
       <!-- 2) 북큐레이션 버전(회차) 관리 -->
       <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
         <div class="flex items-center gap-2 mb-2">
@@ -1023,6 +1070,7 @@
     const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
     const REGISTER_PIN_KEY = 'naeil_vision_lib_register_pin_2027';
     const NOTICE_KEY = 'naeil_vision_lib_notice_2027';
+    const HERO_BANNER_KEY = 'naeil_vision_lib_hero_banner_2027';
     const VERSIONS_KEY = 'naeil_vision_lib_versions_2027';
     const DEFAULT_VERSION_KEY = 'naeil_vision_lib_default_version_2027';
     const ROLES_KEY = 'naeil_vision_lib_roles_2027';
@@ -1083,6 +1131,7 @@
     let isSettingsAuthenticated = false;
     let authPermissionType = ''; // 'register' | 'master'
     let adminNotice = '';
+    let heroBannerImage = '';
     let pendingDeleteId = null;
     let pendingDeletePastorId = null;
     let targetSinglePhotoPastor = null;
@@ -1189,6 +1238,7 @@
       loadBooks();
       loadLikedIds();
       loadAdminNotice();
+      loadHeroBanner();
       updateRoleCounts();
       populatePastorSelect(rolesList.includes('부목사') ? '부목사' : (rolesList[0] || ''));
       renderAll();
@@ -1340,6 +1390,11 @@
             localStorage.setItem(NOTICE_KEY, adminNotice);
             renderAdminNotice();
           }
+          if (typeof data.heroBannerImage === 'string') {
+            heroBannerImage = data.heroBannerImage;
+            localStorage.setItem(HERO_BANNER_KEY, heroBannerImage);
+            renderHeroBanner();
+          }
           if (Array.isArray(data.roles) && data.roles.length > 0) {
             rolesList = data.roles;
             saveRoles();
@@ -1434,6 +1489,7 @@
           masterPin: getMasterPin(),
           registerPin: getRegisterPin(),
           noticeMessage: adminNotice,
+          heroBannerImage,
           versions: curationVersions,
           defaultVersionId,
           roles: rolesList
@@ -2038,6 +2094,95 @@
       }
     }
 
+    function loadHeroBanner() {
+      heroBannerImage = localStorage.getItem(HERO_BANNER_KEY) || '';
+      renderHeroBanner();
+    }
+
+    function renderHeroBanner() {
+      const box = document.getElementById('heroTopImageBox');
+      const img = document.getElementById('heroTopImage');
+      const prevBox = document.getElementById('settingsHeroBannerPreviewBox');
+      const prevImg = document.getElementById('settingsHeroBannerPreview');
+      const urlInput = document.getElementById('settingsHeroBannerUrlInput');
+
+      if (box && img) {
+        if (heroBannerImage) {
+          img.src = heroBannerImage;
+          box.classList.remove('hidden');
+        } else {
+          img.src = '';
+          box.classList.add('hidden');
+        }
+      }
+      if (prevBox && prevImg) {
+        if (heroBannerImage) {
+          prevImg.src = heroBannerImage;
+          prevBox.classList.remove('hidden');
+        } else {
+          prevImg.src = '';
+          prevBox.classList.add('hidden');
+        }
+      }
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = heroBannerImage && heroBannerImage.startsWith('http') ? heroBannerImage : '';
+      }
+    }
+
+    function saveHeroBanner(nextVal) {
+      heroBannerImage = (nextVal || '').trim();
+      try {
+        localStorage.setItem(HERO_BANNER_KEY, heroBannerImage);
+      } catch (e) {
+        showToast('이미지 용량이 너무 커서 로컬에 저장하지 못했습니다.');
+      }
+      renderHeroBanner();
+      if (firestoreDb) {
+        firestoreDb.collection('curation_2027_meta').doc('config').set({ heroBannerImage }, { merge: true }).catch(() => {
+          showToast('DB 저장에 실패했습니다. 이미지 크기를 줄여서 다시 시도해 주세요.');
+        });
+      }
+    }
+
+    function handleHeroBannerFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 1400;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          saveHeroBanner(dataUrl);
+          showToast('메인 상단 배너 이미지가 저장되었습니다!');
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function handleHeroBannerUrlSave(e) {
+      e.preventDefault();
+      const url = (document.getElementById('settingsHeroBannerUrlInput')?.value || '').trim();
+      if (!url) return;
+      saveHeroBanner(url);
+      showToast('메인 상단 배너 이미지 URL이 저장되었습니다!');
+    }
+
+    function handleClearHeroBanner() {
+      saveHeroBanner('');
+      showToast('메인 상단 배너 이미지가 삭제되었습니다.');
+    }
+
     function loadAdminNotice() {
       adminNotice = localStorage.getItem(NOTICE_KEY) || '';
       renderAdminNotice();
@@ -2085,6 +2230,7 @@
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
         const noticeInput = document.getElementById('settingsNoticeInput');
         if (noticeInput) noticeInput.value = adminNotice;
+        renderHeroBanner();
         renderSettingsVersionList();
         renderSettingsRoleList();
         document.getElementById('newMasterPinInput').value = '';
