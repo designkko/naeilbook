@@ -220,6 +220,13 @@
           >
             부목사 (13명)
           </button>
+          <button
+            onclick="setRoleFilter('전도사')"
+            data-filter="전도사"
+            class="filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white border border-sand text-slate-600 hover:text-navy transition shrink-0"
+          >
+            전도사 (0명)
+          </button>
           <label class="inline-flex items-center gap-1.5 ml-2 text-xs text-slate-600 cursor-pointer shrink-0 select-none">
             <input id="showPendingToggle" type="checkbox" checked onchange="renderMemberCards()" class="rounded border-sand text-navy focus:ring-gold" />
             <span>선정 중 목회자 함께 보기</span>
@@ -426,6 +433,7 @@
                 >
                   <option value="담임목사">담임목사 (1명)</option>
                   <option value="부목사" selected>부목사 (13명)</option>
+                  <option value="전도사">전도사 (0명)</option>
                 </select>
               </div>
 
@@ -630,7 +638,7 @@
                 class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-navy"
               >
                 <option value="부목사" selected>부목사</option>
-                <option value="담임목사">담임목사</option>
+                <option value="전도사">전도사</option>
               </select>
             </div>
             <div class="sm:col-span-3">
@@ -1144,18 +1152,23 @@
     function updateRoleCounts() {
       const seniorCount = PASTORS_ROSTER.filter(p => p.role === '담임목사').length;
       const assocCount = PASTORS_ROSTER.filter(p => p.role === '부목사').length;
+      const evangCount = PASTORS_ROSTER.filter(p => p.role === '전도사').length;
 
       const seniorBtn = document.querySelector('.filter-btn[data-filter="담임목사"]');
       const assocBtn = document.querySelector('.filter-btn[data-filter="부목사"]');
+      const evangBtn = document.querySelector('.filter-btn[data-filter="전도사"]');
       if (seniorBtn) seniorBtn.textContent = `담임목사 (${seniorCount}명)`;
       if (assocBtn) assocBtn.textContent = `부목사 (${assocCount}명)`;
+      if (evangBtn) evangBtn.textContent = `전도사 (${evangCount}명)`;
 
       const roleSelect = document.getElementById('inputRole');
       if (roleSelect) {
         const seniorOpt = roleSelect.querySelector('option[value="담임목사"]');
         const assocOpt = roleSelect.querySelector('option[value="부목사"]');
+        const evangOpt = roleSelect.querySelector('option[value="전도사"]');
         if (seniorOpt) seniorOpt.textContent = `담임목사 (${seniorCount}명)`;
         if (assocOpt) assocOpt.textContent = `부목사 (${assocCount}명)`;
+        if (evangOpt) evangOpt.textContent = `전도사 (${evangCount}명)`;
       }
     }
 
@@ -1164,14 +1177,15 @@
       const countEl = document.getElementById('adminRosterCount');
       if (!container || !countEl) return;
 
-      countEl.textContent = `총 ${PASTORS_ROSTER.length}명`;
+      const manageableRoster = PASTORS_ROSTER.filter(p => p.role !== '담임목사');
+      countEl.textContent = `총 ${manageableRoster.length}명 (담임목사 제외)`;
 
-      if (PASTORS_ROSTER.length === 0) {
-        container.innerHTML = `<p class="col-span-full text-xs text-slate-500 text-center py-6">등록된 목회자가 없습니다. 위에서 추가해 주세요.</p>`;
+      if (manageableRoster.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-slate-500 text-center py-6">등록된 부목사·전도사가 없습니다. 위에서 추가해 주세요.</p>`;
         return;
       }
 
-      container.innerHTML = PASTORS_ROSTER.map(p => {
+      container.innerHTML = manageableRoster.map(p => {
         const isConfirming = pendingDeletePastorId === p.id;
         return `
           <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-ivory/70 border border-sand">
@@ -1181,7 +1195,7 @@
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-bold text-navy">${escapeHTML(p.name)}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    p.role === '담임목사' ? 'bg-navy text-gold-light' : 'bg-gold-pale text-navy'
+                    p.role === '전도사' ? 'bg-sage/15 text-sage' : 'bg-gold-pale text-navy'
                   }">${escapeHTML(p.role)}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHTML(p.department || '담당 사역 미입력')}</p>
@@ -1644,7 +1658,7 @@
           >
             <span class="w-1.5 h-1.5 rounded-full ${isDone ? 'bg-sage' : 'bg-slate-300'}"></span>
             <span>${escapeHTML(p.name)}</span>
-            <span class="text-[10px] opacity-75">${p.role === '담임목사' ? '담임' : '부'}</span>
+            <span class="text-[10px] opacity-75">${p.role === '담임목사' ? '담임' : p.role === '전도사' ? '전' : '부'}</span>
           </button>
         `;
       }).join('');
