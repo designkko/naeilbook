@@ -299,7 +299,7 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="font-serif-kr text-lg sm:text-xl font-bold text-navy">목회자 신년 추천 도서 등록</h2>
+                <h2 id="pastorWorkspaceTitle" class="font-serif-kr text-lg sm:text-xl font-bold text-navy">2027 신년 추천 도서 등록</h2>
                 <span id="authRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-pale text-navy">등록 권한 인증됨</span>
                 <span id="dbStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">로컬 저장 모드</span>
               </div>
@@ -2049,8 +2049,13 @@
         heroTitlePrefix.textContent = (currentVer && currentVer.heroTitle) ? currentVer.heroTitle : DEFAULT_HERO_TITLE;
       }
       const heroLabel = document.getElementById('heroVersionLabel');
+      const versionHighlight = (currentVer && currentVer.heroHighlight) ? currentVer.heroHighlight : `${getCurrentVersionLabel()} 추천 도서`;
       if (heroLabel) {
-        heroLabel.textContent = (currentVer && currentVer.heroHighlight) ? currentVer.heroHighlight : `${getCurrentVersionLabel()} 추천 도서`;
+        heroLabel.textContent = versionHighlight;
+      }
+      const pastorTitle = document.getElementById('pastorWorkspaceTitle');
+      if (pastorTitle) {
+        pastorTitle.textContent = `${versionHighlight} 등록`;
       }
       const heroDescEl = document.getElementById('heroVersionDesc');
       if (heroDescEl) {
