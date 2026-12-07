@@ -1498,26 +1498,27 @@
     }
 
     function updateRoleCounts() {
-      const seniorCount = PASTORS_ROSTER.filter(p => p.role === '담임목사').length;
-      const assocCount = PASTORS_ROSTER.filter(p => p.role === '부목사').length;
-      const evangCount = PASTORS_ROSTER.filter(p => p.role === '전도사').length;
-
-      const seniorBtn = document.querySelector('.filter-btn[data-filter="담임목사"]');
-      const assocBtn = document.querySelector('.filter-btn[data-filter="부목사"]');
-      const evangBtn = document.querySelector('.filter-btn[data-filter="전도사"]');
-      if (seniorBtn) seniorBtn.textContent = `담임목사 (${seniorCount}명)`;
-      if (assocBtn) assocBtn.textContent = `부목사 (${assocCount}명)`;
-      if (evangBtn) evangBtn.textContent = `전도사 (${evangCount}명)`;
+      const roleCounts = {
+        '담임목사': PASTORS_ROSTER.filter(p => p.role === '담임목사').length,
+        '부목사': PASTORS_ROSTER.filter(p => p.role === '부목사').length,
+        '전도사': PASTORS_ROSTER.filter(p => p.role === '전도사').length
+      };
 
       const roleSelect = document.getElementById('inputRole');
-      if (roleSelect) {
-        const seniorOpt = roleSelect.querySelector('option[value="담임목사"]');
-        const assocOpt = roleSelect.querySelector('option[value="부목사"]');
-        const evangOpt = roleSelect.querySelector('option[value="전도사"]');
-        if (seniorOpt) seniorOpt.textContent = `담임목사 (${seniorCount}명)`;
-        if (assocOpt) assocOpt.textContent = `부목사 (${assocCount}명)`;
-        if (evangOpt) evangOpt.textContent = `전도사 (${evangCount}명)`;
-      }
+      Object.entries(roleCounts).forEach(([role, count]) => {
+        const btn = document.querySelector(`.filter-btn[data-filter="${role}"]`);
+        if (btn) {
+          btn.textContent = `${role} (${count}명)`;
+          btn.classList.toggle('hidden', count === 0);
+        }
+        if (currentRoleFilter === role && count === 0) {
+          setRoleFilter('ALL');
+        }
+        if (roleSelect) {
+          const opt = roleSelect.querySelector(`option[value="${role}"]`);
+          if (opt) opt.textContent = `${role} (${count}명)`;
+        }
+      });
     }
 
     function renderPastorRosterManageList() {
