@@ -375,6 +375,17 @@
           </div>
         </div>
 
+        <!-- 등록된 도서 관리 목록 (수정 / 삭제) -->
+        <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-2xs">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="font-serif-kr text-lg font-bold text-navy">현재 등록된 추천 도서 관리</h3>
+            <span id="adminBookCount" class="text-xs font-bold text-slate-500">총 0권</span>
+          </div>
+          <div id="pastorManageList" class="space-y-3">
+            <!-- JS로 관리 리스트 렌더링 -->
+          </div>
+        </div>
+
         <!-- 등록 / 수정 입력 폼 -->
         <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-sm">
           <div class="flex items-center justify-between mb-6 pb-4 border-b border-sand">
@@ -566,17 +577,6 @@
               </button>
             </div>
           </form>
-        </div>
-
-        <!-- 등록된 도서 관리 목록 (수정 / 삭제) -->
-        <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-2xs">
-          <div class="flex items-center justify-between mb-5">
-            <h3 class="font-serif-kr text-lg font-bold text-navy">현재 등록된 추천 도서 관리</h3>
-            <span id="adminBookCount" class="text-xs font-bold text-slate-500">총 0권</span>
-          </div>
-          <div id="pastorManageList" class="space-y-3">
-            <!-- JS로 관리 리스트 렌더링 -->
-          </div>
         </div>
 
         <!-- 목회자 프로필 사진 등록 (일괄 / 개별) -->
