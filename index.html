@@ -90,18 +90,26 @@
   ========================================================== -->
   <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
-      <!-- 좌측 로고 & 타이틀 -->
-      <a href="#member" onclick="switchPageMode('member'); return false;" class="flex items-center gap-3 min-w-0 group">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-navy text-gold-light flex items-center justify-center shrink-0 shadow-sm group-hover:bg-navy-light transition">
-          <i class="fa-solid fa-book-bible text-lg sm:text-xl"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold tracking-wider text-gold uppercase">NAEIL VISION LIBRARY</span>
+      <!-- 좌측 로고 & 타이틀 + 버전 선택 드롭박스 -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="#member" onclick="switchPageMode('member'); return false;" class="flex items-center gap-3 min-w-0 group">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-navy text-gold-light flex items-center justify-center shrink-0 shadow-sm group-hover:bg-navy-light transition">
+            <i class="fa-solid fa-book-bible text-lg sm:text-xl"></i>
           </div>
-          <h1 class="font-serif-kr font-bold text-navy text-base sm:text-lg truncate">내일비전도서관 북큐레이션</h1>
-        </div>
-      </a>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold tracking-wider text-gold uppercase">NAEIL VISION LIBRARY</span>
+            </div>
+            <h1 class="font-serif-kr font-bold text-navy text-base sm:text-lg truncate">내일비전도서관 북큐레이션</h1>
+          </div>
+        </a>
+        <select
+          id="headerVersionSelect"
+          onchange="setCurrentVersion(this.value)"
+          title="북큐레이션 버전 선택"
+          class="px-2.5 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy focus:outline-none focus:border-gold shadow-2xs shrink-0 max-w-[130px] sm:max-w-[180px]"
+        ></select>
+      </div>
 
       <!-- 우측 페이지 전환 탭 & 마스터 암호 설정 -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -176,12 +184,6 @@
               <i class="fa-regular fa-copy text-gold"></i>
               <span>주보·카톡 공유용 목록 복사</span>
             </button>
-          </div>
-
-          <!-- 큐레이션 버전(회차) 선택 바 -->
-          <div id="memberVersionBar" class="hidden mt-5 pt-4 border-t border-sand/70 flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-navy mr-1"><i class="fa-solid fa-layer-group text-gold mr-1"></i>큐레이션 버전:</span>
-            <div id="memberVersionPills" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
         </div>
       </div>
@@ -340,9 +342,14 @@
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-layer-group text-gold"></i>
             <span class="text-xs sm:text-sm font-bold text-navy">작업 중인 큐레이션 버전</span>
-            <span class="text-[11px] text-slate-500 hidden sm:inline">(버전 추가·삭제는 우측 상단 ⚙️ 설정에서 가능)</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">(버전별 도서·목회자 명단 독립 관리)</span>
           </div>
-          <div id="pastorVersionPills" class="flex flex-wrap items-center gap-1.5"></div>
+          <select
+            id="pastorVersionSelect"
+            onchange="setCurrentVersion(this.value)"
+            title="작업할 큐레이션 버전 선택"
+            class="px-3.5 py-2 rounded-2xl bg-ivory/60 border border-sand text-xs sm:text-sm font-bold text-navy focus:outline-none focus:border-gold"
+          ></select>
         </div>
 
         <!-- 등록된 도서 관리 목록 (수정 / 삭제) -->
@@ -1070,6 +1077,7 @@
     const ROLES_KEY = 'naeil_vision_lib_roles_2027';
     const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
     const ROSTER_KEY = 'naeil_vision_lib_roster_2027';
+    const ROSTERS_BY_VERSION_KEY = 'naeil_vision_lib_rosters_by_ver_2027';
     const FIREBASE_CONFIG_KEY = 'naeil_vision_lib_firebase_config_2027';
 
     // 모든 방문자가 공용 DB를 쓰려면 아래 FIREBASE_CONFIG 값을 채워 GitHub에 올려주세요.
@@ -1118,6 +1126,7 @@
 
     // 전역 상태 변수
     let PASTORS_ROSTER = [];
+    let rostersByVersion = {};
     let books = [];
     let rolesList = [];
     let editingRoleName = null;
@@ -1235,9 +1244,9 @@
     // 3. 초기화 및 데이터 스토리지 관리
     // =========================================================
     function initApp() {
+      loadVersions();
       loadRoster();
       loadRoles();
-      loadVersions();
       loadCustomPastorPhotos();
       loadBooks();
       loadLikedIds();
@@ -1347,18 +1356,31 @@
         console.error('Firestore 도서 동기화 오류:', err);
       });
 
-      // 2) 목회자 명단 실시간 동기화
+      // 2) 목회자 명단 실시간 동기화 (버전별 지원)
       const unsubRoster = firestoreDb.collection('curation_2027_meta').doc('roster').onSnapshot(doc => {
-        if (doc.exists && Array.isArray(doc.data().list)) {
-          PASTORS_ROSTER = doc.data().list;
-          saveRosterLocalOnly();
-          const roleEl = document.getElementById('inputRole');
-          if (roleEl) populatePastorSelect(roleEl.value);
-          renderAll();
-        } else {
-          // 최초 연결 시 기본 명단이 없으면 현재 명단을 초기 등록
-          syncRosterToCloud();
+        if (doc.exists) {
+          const data = doc.data() || {};
+          if (data.byVersion && typeof data.byVersion === 'object') {
+            rostersByVersion = data.byVersion;
+            syncActiveRosterRef();
+            saveRosterLocalOnly();
+            const roleEl = document.getElementById('inputRole');
+            if (roleEl) populatePastorSelect(roleEl.value);
+            renderAll();
+            return;
+          }
+          if (Array.isArray(data.list)) {
+            rostersByVersion[currentVersionId] = data.list;
+            syncActiveRosterRef();
+            saveRosterLocalOnly();
+            const roleEl = document.getElementById('inputRole');
+            if (roleEl) populatePastorSelect(roleEl.value);
+            renderAll();
+            return;
+          }
         }
+        // 최초 연결 시 기본 명단이 없으면 현재 명단을 초기 등록
+        syncRosterToCloud();
       }, err => {
         console.error('Firestore 명단 동기화 오류:', err);
       });
@@ -1413,6 +1435,7 @@
             if (!curationVersions.some(v => v.id === currentVersionId)) {
               currentVersionId = defaultVersionId;
             }
+            syncActiveRosterRef();
             renderAll();
           }
           if (Array.isArray(data.roles) && data.roles.length > 0) {
@@ -1452,7 +1475,11 @@
     async function syncRosterToCloud() {
       if (!firestoreDb) return;
       try {
-        await firestoreDb.collection('curation_2027_meta').doc('roster').set({ list: PASTORS_ROSTER });
+        rostersByVersion[currentVersionId] = PASTORS_ROSTER;
+        await firestoreDb.collection('curation_2027_meta').doc('roster').set({
+          byVersion: rostersByVersion,
+          list: PASTORS_ROSTER
+        });
       } catch (e) {
         console.error('명단 DB 저장 오류:', e);
       }
@@ -1564,23 +1591,57 @@
       showToast('DB 연결이 해제되어 로컬 모드로 전환되었습니다.');
     }
 
+    function syncActiveRosterRef() {
+      const vid = currentVersionId || (curationVersions[0]?.id) || '2027-newyear';
+      if (!Array.isArray(rostersByVersion[vid])) {
+        const fallback = rostersByVersion[defaultVersionId] || rostersByVersion[curationVersions[0]?.id];
+        if (Array.isArray(fallback)) {
+          rostersByVersion[vid] = fallback.map(p => ({ ...p }));
+        } else {
+          rostersByVersion[vid] = DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
+        }
+      }
+      PASTORS_ROSTER = rostersByVersion[vid];
+    }
+
     function loadRoster() {
+      let loadedByVer = null;
+      try {
+        const rawMap = localStorage.getItem(ROSTERS_BY_VERSION_KEY);
+        if (rawMap) {
+          const parsedMap = JSON.parse(rawMap);
+          if (parsedMap && typeof parsedMap === 'object' && !Array.isArray(parsedMap)) {
+            loadedByVer = parsedMap;
+          }
+        }
+      } catch (e) {}
+
+      if (loadedByVer) {
+        rostersByVersion = loadedByVer;
+        syncActiveRosterRef();
+        return;
+      }
+
+      let legacyList = null;
       try {
         const raw = localStorage.getItem(ROSTER_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            PASTORS_ROSTER = parsed;
-            return;
-          }
+          if (Array.isArray(parsed)) legacyList = parsed;
         }
       } catch (e) {}
-      PASTORS_ROSTER = DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
-      saveRoster();
+
+      const initialList = legacyList || DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
+      const vid = currentVersionId || (curationVersions[0]?.id) || '2027-newyear';
+      rostersByVersion = { [vid]: initialList };
+      syncActiveRosterRef();
+      saveRosterLocalOnly();
     }
 
     function saveRosterLocalOnly() {
       try {
+        rostersByVersion[currentVersionId] = PASTORS_ROSTER;
+        localStorage.setItem(ROSTERS_BY_VERSION_KEY, JSON.stringify(rostersByVersion));
         localStorage.setItem(ROSTER_KEY, JSON.stringify(PASTORS_ROSTER));
       } catch (e) {
         console.error('명단 저장 오류:', e);
@@ -1804,15 +1865,19 @@
       saveRoles();
 
       let rosterChanged = false;
-      PASTORS_ROSTER = PASTORS_ROSTER.map(p => {
-        if (p.role !== oldRole) return p;
-        rosterChanged = true;
-        return {
-          ...p,
-          role: newRole,
-          titleLabel: `${p.name} ${newRole}`
-        };
+      Object.keys(rostersByVersion).forEach(vid => {
+        if (!Array.isArray(rostersByVersion[vid])) return;
+        rostersByVersion[vid] = rostersByVersion[vid].map(p => {
+          if (p.role !== oldRole) return p;
+          rosterChanged = true;
+          return {
+            ...p,
+            role: newRole,
+            titleLabel: `${p.name} ${newRole}`
+          };
+        });
       });
+      syncActiveRosterRef();
       if (rosterChanged) saveRoster();
 
       const updatedBooks = [];
@@ -1932,9 +1997,12 @@
     function setCurrentVersion(versionId) {
       if (!curationVersions.some(v => v.id === versionId)) return;
       currentVersionId = versionId;
+      pendingDeletePastorId = null;
+      syncActiveRosterRef();
       renderAll();
-      if (document.getElementById('inputRole') && document.getElementById('inputPastorName')) {
-        handlePastorNameChange();
+      const roleEl = document.getElementById('inputRole');
+      if (roleEl && document.getElementById('inputPastorName')) {
+        populatePastorSelect(roleEl.value);
       }
     }
 
@@ -1957,47 +2025,21 @@
         heroDescEl.textContent = (currentVer && currentVer.heroDesc) ? currentVer.heroDesc : DEFAULT_HERO_DESC;
       }
 
-      const memberBar = document.getElementById('memberVersionBar');
-      const memberPills = document.getElementById('memberVersionPills');
-      if (memberBar && memberPills) {
-        if (curationVersions.length > 1) {
-          memberBar.classList.remove('hidden');
-        } else {
-          memberBar.classList.add('hidden');
-        }
-        memberPills.innerHTML = curationVersions.map(v => {
-          const active = v.id === currentVersionId;
-          return `
-            <button
-              type="button"
-              onclick="setCurrentVersion('${escapeHTML(v.id)}')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-                active
-                  ? 'bg-navy text-white shadow-2xs'
-                  : 'bg-white border border-sand text-slate-600 hover:text-navy hover:border-gold'
-              }"
-            >${escapeHTML(v.label)}</button>
-          `;
-        }).join('');
+      const headerSelect = document.getElementById('headerVersionSelect');
+      if (headerSelect) {
+        headerSelect.innerHTML = curationVersions.map(v => (
+          `<option value="${escapeHTML(v.id)}">${escapeHTML(v.label)}</option>`
+        )).join('');
+        headerSelect.value = currentVersionId;
       }
 
-      const pastorPills = document.getElementById('pastorVersionPills');
-      if (pastorPills) {
-        pastorPills.innerHTML = curationVersions.map(v => {
-          const active = v.id === currentVersionId;
+      const pastorSelect = document.getElementById('pastorVersionSelect');
+      if (pastorSelect) {
+        pastorSelect.innerHTML = curationVersions.map(v => {
           const count = getVersionBooks(v.id).length;
-          return `
-            <button
-              type="button"
-              onclick="setCurrentVersion('${escapeHTML(v.id)}')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-                active
-                  ? 'bg-navy text-white shadow-2xs'
-                  : 'bg-ivory border border-sand text-slate-600 hover:text-navy hover:border-gold'
-              }"
-            >${escapeHTML(v.label)} (${count}권)</button>
-          `;
+          return `<option value="${escapeHTML(v.id)}">${escapeHTML(v.label)} (${count}권)</option>`;
         }).join('');
+        pastorSelect.value = currentVersionId;
       }
     }
 
@@ -2161,11 +2203,16 @@
         heroHighlight: `${label} 추천 도서`,
         heroDesc: DEFAULT_HERO_DESC
       };
+      rostersByVersion[newVer.id] = PASTORS_ROSTER.map(p => ({ ...p }));
       curationVersions.push(newVer);
       currentVersionId = newVer.id;
+      syncActiveRosterRef();
+      saveRoster();
       saveVersions();
       if (input) input.value = '';
       renderAll();
+      const roleEl = document.getElementById('inputRole');
+      if (roleEl) populatePastorSelect(roleEl.value);
       showToast(`'${label}' 버전이 추가되었습니다.`);
     }
 
@@ -2173,6 +2220,7 @@
       if (!curationVersions.some(v => v.id === versionId)) return;
       defaultVersionId = versionId;
       currentVersionId = versionId;
+      syncActiveRosterRef();
       saveVersions();
       renderAll();
       showToast(`'${getCurrentVersionLabel()}' 버전이 기본 노출 버전으로 설정되었습니다.`);
@@ -2192,6 +2240,7 @@
         saveBooks();
         removedBookIds.forEach(id => deleteBookFromCloud(id));
 
+        delete rostersByVersion[versionId];
         curationVersions = curationVersions.filter(v => v.id !== versionId);
         if (defaultVersionId === versionId) {
           defaultVersionId = curationVersions[0].id;
@@ -2200,6 +2249,8 @@
           currentVersionId = defaultVersionId;
         }
         pendingDeleteVersionId = null;
+        syncActiveRosterRef();
+        saveRoster();
         saveVersions();
         renderAll();
         showToast(target ? `'${target.label}' 버전이 삭제되었습니다.` : '버전이 삭제되었습니다.');
@@ -2725,9 +2776,9 @@
         PASTORS_ROSTER = PASTORS_ROSTER.filter(p => p.id !== pastorId);
         if (target) {
           const removedBookIds = books
-            .filter(b => b.role === target.role && b.pastorName === target.name)
+            .filter(b => getBookVersionId(b) === currentVersionId && b.role === target.role && b.pastorName === target.name)
             .map(b => b.id);
-          books = books.filter(b => !(b.role === target.role && b.pastorName === target.name));
+          books = books.filter(b => !(getBookVersionId(b) === currentVersionId && b.role === target.role && b.pastorName === target.name));
           saveBooks();
           removedBookIds.forEach(id => deleteBookFromCloud(id));
         }
@@ -3445,11 +3496,12 @@
 
     function exportBackupJson() {
       const payload = {
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         versions: curationVersions,
         defaultVersionId,
         roles: rolesList,
+        rostersByVersion,
         roster: PASTORS_ROSTER,
         books,
         customPastorPhotos
@@ -3488,8 +3540,13 @@
             currentVersionId = defaultVersionId;
             saveVersions();
           }
-          if (Array.isArray(data.roster)) {
-            PASTORS_ROSTER = data.roster;
+          if (data.rostersByVersion && typeof data.rostersByVersion === 'object') {
+            rostersByVersion = data.rostersByVersion;
+            syncActiveRosterRef();
+            saveRoster();
+          } else if (Array.isArray(data.roster)) {
+            rostersByVersion[currentVersionId] = data.roster;
+            syncActiveRosterRef();
             saveRoster();
           }
           books = data.books;
