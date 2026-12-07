@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내일비전도서관 | 2027 내일교회 목회자 신년 북큐레이션</title>
+
+  <!-- Google Fonts: Noto Serif KR & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            sand: '#EAE3D5',
+            navy: '#1B2A4A',
+            'navy-light': '#2B3F6B',
+            gold: '#B8924A',
+            'gold-light': '#E6D5B8',
+            'gold-pale': '#F6EFE2',
+            sage: '#4A6B5D'
+          },
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            'serif-kr': ['"Noto Serif KR"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Pretendard', sans-serif;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+    /* 입체적인 북커버 효과 */
+    .book-3d {
+      position: relative;
+      box-shadow:
+        -3px 0 6px rgba(0, 0, 0, 0.08),
+        6px 8px 16px rgba(27, 42, 74, 0.16);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .book-3d::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 9px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0.18) 65%, rgba(255,255,255,0.12) 100%);
+      border-top-left-radius: inherit;
+      border-bottom-left-radius: inherit;
+      pointer-events: none;
+      z-index: 10;
+    }
+    /* 스크롤바 스타일 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5CBB8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-light selection:text-navy">
+
+  <!-- =========================================================
+       상단 내비게이션 헤더 (교인용 열람 페이지 / 목회자용 등록 페이지 전환)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- 좌측 로고 & 타이틀 -->
+      <a href="#member" onclick="switchPageMode('member'); return false;" class="flex items-center gap-3 min-w-0 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-navy text-gold-light flex items-center justify-center shrink-0 shadow-sm group-hover:bg-navy-light transition">
+          <i class="fa-solid fa-book-bible text-lg sm:text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold tracking-wider text-gold uppercase">NAEIL VISION LIBRARY</span>
+          </div>
+          <h1 class="font-serif-kr font-bold text-navy text-base sm:text-lg truncate">내일비전도서관 신년 북큐레이션</h1>
+        </div>
+      </a>
+
+      <!-- 우측 페이지 전환 탭 & 마스터 암호 설정 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- 페이지 전환 세그먼트 -->
+        <nav class="flex items-center bg-sand/60 p-1 rounded-2xl border border-sand">
+          <button
+            id="navMemberBtn"
+            onclick="switchPageMode('member')"
+            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-xs"
+          >
+            <i class="fa-solid fa-book-open mr-1"></i>교인 열람
+          </button>
+          <button
+            id="navPastorBtn"
+            onclick="switchPageMode('pastor')"
+            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy"
+          >
+            <i class="fa-solid fa-pen-nib mr-1"></i>목회자 등록
+          </button>
+        </nav>
+
+        <!-- 마스터 암호 설정 버튼 -->
+        <button
+          onclick="openMasterPinModal()"
+          title="마스터 암호 설정"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-sand text-slate-500 hover:text-navy hover:border-gold flex items-center justify-center transition shadow-2xs"
+        >
+          <i class="fa-solid fa-gear text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       [뷰 1] 교인용 북큐레이션 열람 페이지
+  ========================================================== -->
+  <main id="memberPageView" class="flex-1">
+    <!-- 히어로 배너 섹션 -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-10 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-sand text-xs font-semibold text-navy mb-4 shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-gold"></span>
+            <span>2027 새해, 말씀과 독서로 여는 은혜의 첫걸음</span>
+          </div>
+          <h2 class="font-serif-kr text-2xl sm:text-4xl font-bold text-navy leading-snug mb-4 break-keep">
+            내일교회 목회자들이 성도님께 권하는<br class="hidden sm:inline" />
+            <span class="text-gold">2027 신년 추천 도서</span>
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6 break-keep">
+            새해를 맞이하여 담임목사님과 부목사님들께서 기도로 선정한 추천 도서와 짧은 권면의 글을 나눕니다.
+            모든 도서는 <strong>내일비전센터 4층 내일비전도서관</strong>에서 대출하실 수 있습니다.
+          </p>
+
+          <!-- 도서관 이용 안내 요약 카드 & 주보 복사 -->
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <a
+              href="http://lib.naeil.kr"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-navy text-white text-xs sm:text-sm font-semibold hover:bg-navy-light transition shadow-sm"
+            >
+              <i class="fa-solid fa-magnifying-glass text-gold-light"></i>
+              <span>내일비전도서관 소장검색 (lib.naeil.kr)</span>
+            </a>
+            <button
+              onclick="copyBulletinSummary()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-sand text-navy text-xs sm:text-sm font-semibold hover:bg-gold-pale/60 transition"
+            >
+              <i class="fa-regular fa-copy text-gold"></i>
+              <span>주보·카톡 공유용 목록 복사</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 목회자 참여 현황 바 (14명) -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
+      <div class="bg-white rounded-3xl border border-sand p-5 sm:p-6 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-users text-gold"></i>
+            <h3 class="font-serif-kr font-bold text-navy text-base sm:text-lg">섬기는 목회자 참여 현황</h3>
+          </div>
+          <span id="participationBadge" class="px-3 py-1 rounded-full bg-gold-pale text-navy text-xs font-bold">
+            총 14명 중 0명 등록 완료
+          </span>
+        </div>
+        <div id="rosterChipContainer" class="flex flex-wrap gap-2">
+          <!-- JS로 목회자 14명 칩 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 검색 및 직분 필터 영역 -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <!-- 직분 필터 탭 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button
+            onclick="setRoleFilter('ALL')"
+            data-filter="ALL"
+            class="filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-navy text-white transition shrink-0"
+          >
+            전체 보기
+          </button>
+          <button
+            onclick="setRoleFilter('담임목사')"
+            data-filter="담임목사"
+            class="filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white border border-sand text-slate-600 hover:text-navy transition shrink-0"
+          >
+            담임목사 (1명)
+          </button>
+          <button
+            onclick="setRoleFilter('부목사')"
+            data-filter="부목사"
+            class="filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white border border-sand text-slate-600 hover:text-navy transition shrink-0"
+          >
+            부목사 (13명)
+          </button>
+          <label class="inline-flex items-center gap-1.5 ml-2 text-xs text-slate-600 cursor-pointer shrink-0 select-none">
+            <input id="showPendingToggle" type="checkbox" checked onchange="renderMemberCards()" class="rounded border-sand text-navy focus:ring-gold" />
+            <span>선정 중 목회자 함께 보기</span>
+          </label>
+        </div>
+
+        <!-- 검색 입력창 -->
+        <div class="relative w-full sm:w-72">
+          <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="renderMemberCards()"
+            placeholder="목사님 성함, 도서명, 저자 검색..."
+            class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-sand text-xs sm:text-sm focus:outline-none focus:border-gold"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 도서 큐레이션 카드 그리드 -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
+      <div id="memberBooksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- JS로 추천 도서 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 도서관 이용 안내 푸터 배너 -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+      <div class="bg-navy text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-gold-light uppercase">LIBRARY INFORMATION</span>
+          <h3 class="font-serif-kr text-xl sm:text-2xl font-bold mt-1 mb-2">내일비전도서관 이용 안내</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1">
+            <li><i class="fa-solid fa-location-dot text-gold-light w-5"></i> 위치: 대구광역시 달서구 성서동로 212 내일비전센터 4층</li>
+            <li><i class="fa-regular fa-clock text-gold-light w-5"></i> 운영시간: 월~토 10:00 ~ 18:00 (무인운영) / 주일 09:30 ~ 15:00</li>
+            <li><i class="fa-solid fa-book text-gold-light w-5"></i> 신년 북큐레이션 특별 전시 코너에서 바로 대출 가능합니다.</li>
+          </ul>
+        </div>
+        <a
+          href="http://lib.naeil.kr"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-5 py-3 rounded-2xl bg-gold text-white font-bold text-sm hover:opacity-95 transition shrink-0 shadow-md"
+        >
+          도서관 홈페이지 바로가기 <i class="fa-solid fa-arrow-up-right-from-square ml-1.5"></i>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       [뷰 2] 목회자용 도서 등록·관리 전용 페이지
+  ========================================================== -->
+  <main id="pastorPageView" class="hidden flex-1 py-8 sm:py-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+
+      <!-- 2-A. 목회자 인증 잠금 화면 -->
+      <div id="pastorAuthGate" class="max-w-md mx-auto bg-white rounded-3xl border border-sand p-7 sm:p-9 shadow-sm text-center">
+        <div class="w-14 h-14 rounded-2xl bg-navy text-gold-light flex items-center justify-center mx-auto mb-4 shadow-sm">
+          <i class="fa-solid fa-lock text-2xl"></i>
+        </div>
+        <span class="text-xs font-bold tracking-wider text-gold uppercase">PASTOR WORKSPACE</span>
+        <h2 class="font-serif-kr text-2xl font-bold text-navy mt-1 mb-2">목회자 도서 등록 인증</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed break-keep">
+          내일교회 담임목사님과 부목사님 전용 공간입니다.<br />
+          안내받으신 <strong>등록암호</strong> 또는 <strong>마스터 암호</strong>를 입력해 주세요.
+        </p>
+
+        <form onsubmit="handlePastorAuthSubmit(event)" class="space-y-4 text-left">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1.5">암호 입력</label>
+            <input
+              id="pastorPinInput"
+              type="password"
+              inputmode="numeric"
+              maxlength="12"
+              required
+              placeholder="등록암호 또는 마스터 암호 입력"
+              class="w-full px-4 py-3 rounded-2xl border border-sand bg-ivory/60 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-navy"
+            />
+            <p id="pastorAuthError" class="hidden text-xs text-red-600 font-semibold mt-1.5 text-center">
+              암호가 일치하지 않습니다. 다시 확인해 주세요.
+            </p>
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition shadow-sm"
+          >
+            인증하고 등록 페이지 열기
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-sand/70 flex items-center justify-between text-xs text-slate-500">
+          <span>초기 등록암호: 1234</span>
+          <button onclick="switchPageMode('member')" class="text-navy font-semibold hover:underline">
+            ← 교인 열람 화면으로 돌아가기
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-B. 인증 완료 후 목회자 등록 워크스페이스 -->
+      <div id="pastorWorkspace" class="hidden space-y-8">
+        <!-- 상단 상태 바 -->
+        <div class="bg-white rounded-3xl border border-sand p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-sage text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-feather-pointed text-lg"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-serif-kr text-lg sm:text-xl font-bold text-navy">목회자 신년 추천 도서 등록</h2>
+                <span id="authRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-pale text-navy">등록 권한 인증됨</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">목사님 성함을 선택하시고 추천 도서 정보와 성도님께 전할 짧은 글을 작성해 주세요.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              onclick="switchPageMode('member')"
+              class="px-3.5 py-2 rounded-xl bg-ivory border border-sand text-xs font-bold text-navy hover:bg-gold-pale transition"
+            >
+              교인 화면 미리보기
+            </button>
+            <button
+              onclick="exportBackupJson()"
+              title="등록된 도서와 목회자 사진 데이터를 JSON 파일로 저장합니다"
+              class="px-3.5 py-2 rounded-xl bg-gold-pale/80 border border-gold/40 text-xs font-bold text-navy hover:bg-gold-light/60 transition"
+            >
+              <i class="fa-solid fa-download mr-1 text-gold"></i>데이터 백업
+            </button>
+            <label
+              title="백업한 JSON 파일을 불러와 복원합니다"
+              class="cursor-pointer px-3.5 py-2 rounded-xl bg-white border border-sand text-xs font-bold text-navy hover:bg-ivory transition"
+            >
+              <i class="fa-solid fa-upload mr-1 text-sage"></i>복원
+              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+            <button
+              onclick="lockPastorWorkspace()"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition"
+            >
+              <i class="fa-solid fa-lock mr-1"></i>잠금
+            </button>
+          </div>
+        </div>
+
+        <!-- 등록 / 수정 입력 폼 -->
+        <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-sm">
+          <div class="flex items-center justify-between mb-6 pb-4 border-b border-sand">
+            <h3 id="formSectionTitle" class="font-serif-kr text-lg font-bold text-navy">
+              <i class="fa-solid fa-book-medical text-gold mr-2"></i>새 추천 도서 등록하기
+            </h3>
+            <button
+              id="cancelEditBtn"
+              onclick="resetPastorInlineForm()"
+              class="hidden px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200"
+            >
+              수정 취소
+            </button>
+          </div>
+
+          <!-- 부목사님 사진 13장 일괄 자동 매칭 업로드 박스 -->
+          <div class="mb-6 bg-gold-pale/60 rounded-2xl p-4 sm:p-5 border border-gold/40 space-y-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-navy text-gold-light flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-images"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-navy">목회자 프로필 사진 등록 (일괄 / 개별)</h4>
+                  <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed break-keep">
+                    압축 해제하신 사진 파일들(예: <code class="bg-white px-1.5 py-0.5 rounded text-navy font-semibold">주원일_목사.jpg</code> 등 13장 전체)을 한 번에 선택하시면 각 목사님 프로필에 자동 연결되며, 아래 명단에서 개별 사진도 바로 등록할 수 있습니다.
+                  </p>
+                </div>
+              </div>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition shrink-0 shadow-2xs">
+                <i class="fa-solid fa-folder-open mr-1.5 text-gold-light"></i>사진 여러 장 한 번에 선택
+                <input type="file" id="bulkPastorPhotosInput" accept="image/*" multiple onchange="handleBulkPastorPhotosUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- 14명 목회자 사진 등록 현황 및 개별 업로드 그리드 -->
+            <div class="pt-3 border-t border-gold/25">
+              <p class="text-[11px] font-bold text-navy mb-2.5">목회자별 사진 현황 (클릭하여 개별 사진 등록/변경)</p>
+              <div id="pastorPhotoStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                <!-- JS로 14명 프로필 아바타 및 업로드 트리거 렌더링 -->
+              </div>
+              <input type="file" id="singlePastorPhotoInput" accept="image/*" onchange="handleSingleGridPhotoUpload(event)" class="hidden" />
+            </div>
+          </div>
+
+          <form id="pastorBookForm" onsubmit="handleSaveBook(event)" class="space-y-6">
+            <input type="hidden" id="editingBookId" value="" />
+
+            <!-- 1단계: 목회자 정보 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">직분 구분 <span class="text-red-500">*</span></label>
+                <select
+                  id="inputRole"
+                  onchange="handleRoleChange()"
+                  class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm font-medium focus:outline-none focus:border-navy"
+                >
+                  <option value="담임목사">담임목사 (1명)</option>
+                  <option value="부목사" selected>부목사 (13명)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">목사님 성함 <span class="text-red-500">*</span></label>
+                <select
+                  id="inputPastorName"
+                  onchange="handlePastorNameChange()"
+                  class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm font-medium focus:outline-none focus:border-navy"
+                >
+                  <!-- JS로 직분별 명단 렌더링 -->
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">담당 교구 / 사역</label>
+                <input
+                  id="inputDepartment"
+                  type="text"
+                  placeholder="자동 입력되며 필요시 수정 가능"
+                  class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm focus:outline-none focus:border-navy"
+                />
+              </div>
+            </div>
+
+            <!-- 2단계: 도서 서지 정보 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-navy mb-1.5">추천 도서명 <span class="text-red-500">*</span></label>
+                <input
+                  id="inputBookTitle"
+                  type="text"
+                  required
+                  placeholder="예: 하나님을 아는 지식"
+                  class="w-full px-4 py-2.5 rounded-2xl border border-sand text-sm focus:outline-none focus:border-navy"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">저자 / 역자 <span class="text-red-500">*</span></label>
+                <input
+                  id="inputAuthor"
+                  type="text"
+                  required
+                  placeholder="예: 제임스 패커"
+                  class="w-full px-4 py-2.5 rounded-2xl border border-sand text-sm focus:outline-none focus:border-navy"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1.5">출판사</label>
+                  <input
+                    id="inputPublisher"
+                    type="text"
+                    placeholder="예: IVP"
+                    class="w-full px-3.5 py-2.5 rounded-2xl border border-sand text-sm focus:outline-none focus:border-navy"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1.5">청구기호 (선택)</label>
+                  <input
+                    id="inputCallNumber"
+                    type="text"
+                    placeholder="예: 231 패88ㅎ"
+                    class="w-full px-3.5 py-2.5 rounded-2xl border border-sand text-sm focus:outline-none focus:border-navy"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3단계: 북커버 설정 -->
+            <div class="bg-ivory/70 rounded-2xl p-4 border border-sand/80">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <label class="text-xs font-bold text-navy">도서 표지 스타일</label>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    id="coverModeThemeBtn"
+                    onclick="setCoverMode('theme')"
+                    class="px-3 py-1 rounded-xl text-xs font-bold bg-navy text-white"
+                  >
+                    기본 표지 테마
+                  </button>
+                  <button
+                    type="button"
+                    id="coverModeUrlBtn"
+                    onclick="setCoverMode('url')"
+                    class="px-3 py-1 rounded-xl text-xs font-semibold bg-white border border-sand text-slate-600"
+                  >
+                    표지 이미지 URL 입력
+                  </button>
+                </div>
+              </div>
+
+              <!-- 테마 선택 영역 -->
+              <div id="coverThemeSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="coverTheme" value="navy" checked class="sr-only peer" />
+                  <div class="p-2.5 rounded-xl border-2 border-transparent peer-checked:border-gold bg-[#1B2A4A] text-white text-center text-xs font-semibold">
+                    딥 네이비 & 골드
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="coverTheme" value="sage" class="sr-only peer" />
+                  <div class="p-2.5 rounded-xl border-2 border-transparent peer-checked:border-gold bg-[#4A6B5D] text-white text-center text-xs font-semibold">
+                    세이지 그린
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="coverTheme" value="burgundy" class="sr-only peer" />
+                  <div class="p-2.5 rounded-xl border-2 border-transparent peer-checked:border-gold bg-[#5C2C35] text-white text-center text-xs font-semibold">
+                    클래식 버건디
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="coverTheme" value="sand" class="sr-only peer" />
+                  <div class="p-2.5 rounded-xl border-2 border-transparent peer-checked:border-gold bg-[#E6D5B8] text-[#1B2A4A] text-center text-xs font-semibold">
+                    웜 아이보리
+                  </div>
+                </label>
+              </div>
+
+              <!-- 이미지 URL 입력 영역 -->
+              <div id="coverUrlInputBox" class="hidden">
+                <input
+                  id="inputCoverUrl"
+                  type="url"
+                  placeholder="https://... 도서 표지 이미지 주소를 붙여넣어 주세요"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-white text-sm focus:outline-none focus:border-navy"
+                />
+              </div>
+            </div>
+
+            <!-- 4단계: 신년 추천의 글 -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-navy">성도님께 전하는 신년 추천의 글 <span class="text-red-500">*</span></label>
+                <span id="recCharCount" class="text-[11px] text-slate-400">0 / 300자</span>
+              </div>
+              <textarea
+                id="inputRecommendation"
+                rows="4"
+                maxlength="300"
+                required
+                oninput="updateCharCount()"
+                placeholder="새해를 시작하는 내일교회 성도님들께 이 책을 권해드리는 이유와 은혜의 메시지를 남겨주세요."
+                class="w-full px-4 py-3 rounded-2xl border border-sand text-sm leading-relaxed focus:outline-none focus:border-navy"
+              ></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-2">
+              <button
+                type="submit"
+                id="submitBookBtn"
+                class="px-6 py-3 rounded-2xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition shadow-sm"
+              >
+                <i class="fa-solid fa-check mr-1.5 text-gold-light"></i>추천 도서 등록 완료
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 등록된 도서 관리 목록 (수정 / 삭제) -->
+        <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-2xs">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="font-serif-kr text-lg font-bold text-navy">현재 등록된 추천 도서 관리</h3>
+            <span id="adminBookCount" class="text-xs font-bold text-slate-500">총 0권</span>
+          </div>
+          <div id="pastorManageList" class="space-y-3">
+            <!-- JS로 관리 리스트 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       마스터 암호 설정 모달 (등록암호는 고정·변경 불가)
+  ========================================================== -->
+  <div id="masterPinModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-sand max-w-md w-full p-6 sm:p-7 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-kr text-lg font-bold text-navy">암호 설정 안내</h3>
+        <button onclick="closeMasterPinModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-ivory rounded-2xl p-3.5 border border-sand mb-5 text-xs text-slate-600 space-y-1">
+        <p><strong class="text-navy">• 목회자 등록암호:</strong> 보안 정책상 고정되어 변경할 수 없습니다.</p>
+        <p><strong class="text-navy">• 마스터 암호:</strong> 도서 등록·수정·삭제 전체 권한을 가지며 아래에서 변경할 수 있습니다. (초기값: 0000)</p>
+      </div>
+
+      <form onsubmit="handleChangeMasterPin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">현재 마스터 암호</label>
+          <input
+            id="currentMasterPinInput"
+            type="password"
+            inputmode="numeric"
+            required
+            placeholder="현재 마스터 암호 입력"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 (4~12자리)</label>
+          <input
+            id="newMasterPinInput"
+            type="password"
+            inputmode="numeric"
+            minlength="4"
+            maxlength="12"
+            required
+            placeholder="새 마스터 암호 입력"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 확인</label>
+          <input
+            id="confirmMasterPinInput"
+            type="password"
+            inputmode="numeric"
+            minlength="4"
+            maxlength="12"
+            required
+            placeholder="새 마스터 암호 다시 입력"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+          />
+        </div>
+        <p id="masterPinError" class="hidden text-xs text-red-600 font-semibold"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeMasterPinModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600">
+            취소
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+            마스터 암호 변경
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 메시지 -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastText" class="px-5 py-3 rounded-2xl bg-navy text-white text-xs sm:text-sm font-semibold shadow-lg border border-gold/40">
+      알림 메시지
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-sand py-6 text-center text-xs text-slate-500">
+    <p class="font-serif-kr font-semibold text-navy mb-1">대한예수교장로회 내일교회 · 내일비전도서관</p>
+    <p>(42700) 대구광역시 달서구 성서동로 212(장동) | 대표전화 053-587-2121</p>
+  </footer>
+
+  <!-- =========================================================
+       JavaScript 로직
+  ========================================================== -->
+  <script>
+    // =========================================================
+    // 1. 내일교회 '섬기는사람들' 공식 목회자 명단 (총 14명) & 초기 샘플 데이터
+    // =========================================================
+    const STORAGE_KEY = 'naeil_vision_lib_curation_2027_v2';
+    const LIKED_KEY = 'naeil_vision_lib_liked_2027_v2';
+    const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
+    const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
+    const REGISTER_PIN = '1234'; // 목회자 공통 등록암호 (고정값, 변경 불가)
+
+    const PASTORS_ROSTER = [
+      { id: 'p-lee-kh', role: '담임목사', name: '이관형', titleLabel: '이관형 담임목사', department: '담임목사', photoUrl: '' },
+      { id: 'p-joo-wi', role: '부목사', name: '주원일', titleLabel: '주원일 부목사', department: '선임 / 온유4교구 / 미목위원회', photoUrl: '' },
+      { id: 'p-kim-dw', role: '부목사', name: '김동우', titleLabel: '김동우 부목사', department: '행정 / 믿음1교구 / 사랑부', photoUrl: '' },
+      { id: 'p-cho-jh', role: '부목사', name: '조재훈', titleLabel: '조재훈 부목사', department: '장년목양디렉터 / 온유1,2교구', photoUrl: '' },
+      { id: 'p-park-js', role: '부목사', name: '박지섭', titleLabel: '박지섭 부목사', department: '청년목양디렉터 / 소망1교구 / 청년2부', photoUrl: '' },
+      { id: 'p-lee-ss', role: '부목사', name: '이승수', titleLabel: '이승수 부목사', department: '교육디렉터 / 믿음3교구 / 초등부', photoUrl: '' },
+      { id: 'p-lee-yw', role: '부목사', name: '이영욱', titleLabel: '이영욱 부목사', department: '사랑2,3교구 / 새가족부', photoUrl: '' },
+      { id: 'p-yoon-yi', role: '부목사', name: '윤여일', titleLabel: '윤여일 부목사', department: '사랑1교구 / 예배위원회 / 찬양', photoUrl: '' },
+      { id: 'p-kim-dh', role: '부목사', name: '김동현', titleLabel: '김동현 부목사', department: '소망4교구 / 선교위원회(세계·이주민) / 라파교구', photoUrl: '' },
+      { id: 'p-jung-sm', role: '부목사', name: '정승민', titleLabel: '정승민 부목사', department: '소망3교구 / 사역위원회(친교)', photoUrl: '' },
+      { id: 'p-kim-cb', role: '부목사', name: '김창범', titleLabel: '김창범 부목사', department: '온유5교구 / 고등부 / 사역위원회(봉사)', photoUrl: '' },
+      { id: 'p-bae-sd', role: '부목사', name: '배성동', titleLabel: '배성동 부목사', department: '소망2교구 / 미디어문화위원회 / 장년교육', photoUrl: '' },
+      { id: 'p-han-ks', role: '부목사', name: '한광성', titleLabel: '한광성 부목사', department: '믿음2교구 / 청년1부 / 국내선교', photoUrl: '' },
+      { id: 'p-koo-jh', role: '부목사', name: '구자훈', titleLabel: '구자훈 부목사', department: '온유3교구 / 중등부 / 사역위원회(러브영남)', photoUrl: '' }
+    ];
+
+    const INITIAL_BOOKS = [
+      {
+        id: 'book-sample-1',
+        role: '담임목사',
+        pastorName: '이관형',
+        department: '담임목사',
+        bookTitle: '하나님을 아는 지식',
+        author: '제임스 패커',
+        publisher: 'IVP',
+        callNumber: '231 패88ㅎ',
+        coverTheme: 'navy',
+        coverUrl: '',
+        recommendation: '2027년 새해를 열며 내일교회 모든 성도님들이 하나님을 단순히 "아는 것"을 넘어 그분과 인격적으로 동행하는 기쁨을 누리시길 소망하며 이 책을 권합니다.',
+        likes: 24,
+        createdAt: '2026-12-01'
+      },
+      {
+        id: 'book-sample-2',
+        role: '부목사',
+        pastorName: '주원일',
+        department: '선임 / 온유4교구 / 미목위원회',
+        bookTitle: '주기도문, 하늘의 뜻을 땅에 심다',
+        author: 'N. T. 라이트',
+        publisher: '비아토르',
+        callNumber: '226.9 라68ㅈ',
+        coverTheme: 'sage',
+        coverUrl: '',
+        recommendation: '새해의 첫 기도를 주님께서 가르쳐 주신 기도로 시작해 봅시다. 우리의 일상과 가정, 교회가 하나님의 나라로 세워지는 은혜를 경험하게 될 것입니다.',
+        likes: 15,
+        createdAt: '2026-12-02'
+      }
+    ];
+
+    // 전역 상태 변수
+    let books = [];
+    let likedIds = new Set();
+    let customPastorPhotos = {};
+    let currentRoleFilter = 'ALL';
+    let currentCoverMode = 'theme';
+    let isPastorAuthenticated = false;
+    let authPermissionType = ''; // 'register' | 'master'
+    let pendingDeleteId = null;
+    let targetSinglePhotoPastor = null;
+
+    // =========================================================
+    // 2. 유틸리티 및 아바타 / 북커버 생성기
+    // =========================================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      box.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * 목회자 프로필 아바타 HTML 생성 (사진 로드 실패 시 성함 이니셜 배지로 안전하게 대체)
+     */
+    function generatePastorAvatarHTML(pastorName, role, sizeClass = 'w-11 h-11') {
+      const pastor = PASTORS_ROSTER.find(p => p.name === pastorName && p.role === role);
+      const customKey = `${role}:${pastorName}`;
+      const photoUrl = customPastorPhotos[customKey] || (pastor && pastor.photoUrl ? pastor.photoUrl : '');
+      const initial = pastorName ? pastorName.charAt(0) : '목';
+      const bgStyle = role === '담임목사' ? 'bg-navy text-gold-light' : 'bg-gold-pale text-navy';
+
+      if (photoUrl) {
+        return `
+          <div class="${sizeClass} rounded-full overflow-hidden border border-gold/40 shrink-0 ${bgStyle} flex items-center justify-center font-serif-kr font-bold text-sm shadow-2xs">
+            <img
+              src="${escapeHTML(photoUrl)}"
+              alt="${escapeHTML(pastorName)} 목사"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.parentElement.textContent='${escapeHTML(initial)}';"
+            />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="${sizeClass} rounded-full border border-gold/30 shrink-0 ${bgStyle} flex items-center justify-center font-serif-kr font-bold text-sm shadow-2xs">
+          ${escapeHTML(initial)}
+        </div>
+      `;
+    }
+
+    /**
+     * 북커버 HTML 생성 (표지 URL 우선, 없을 시 감성 북커버 테마 렌더링)
+     */
+    function generateBookCoverHTML(book) {
+      const themes = {
+        navy: { bg: 'bg-[#1B2A4A]', text: 'text-[#FAF8F5]', accent: 'text-[#E6D5B8]', border: 'border-[#B8924A]/40' },
+        sage: { bg: 'bg-[#4A6B5D]', text: 'text-[#FAF8F5]', accent: 'text-[#E6D5B8]', border: 'border-white/25' },
+        burgundy: { bg: 'bg-[#5C2C35]', text: 'text-[#FAF8F5]', accent: 'text-[#E6D5B8]', border: 'border-white/25' },
+        sand: { bg: 'bg-[#E6D5B8]', text: 'text-[#1B2A4A]', accent: 'text-[#4A6B5D]', border: 'border-[#1B2A4A]/20' }
+      };
+      const t = themes[book.coverTheme] || themes.navy;
+
+      if (book.coverUrl) {
+        return `
+          <div class="w-24 sm:w-28 aspect-[3/4] rounded-r-xl rounded-l-sm overflow-hidden book-3d shrink-0 bg-sand">
+            <img
+              src="${escapeHTML(book.coverUrl)}"
+              alt="${escapeHTML(book.bookTitle)}"
+              class="w-full h-full object-cover"
+              onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full ${t.bg} ${t.text} p-3 flex flex-col justify-between\\'><span class=\\'text-[9px] tracking-widest uppercase ${t.accent}\\'>2027 CURATION</span><p class=\\'font-serif-kr font-bold text-xs leading-snug line-clamp-4\\'>${escapeHTML(book.bookTitle)}</p><span class=\\'text-[10px] opacity-80 truncate\\'>${escapeHTML(book.author)}</span></div>'"
+            />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="w-24 sm:w-28 aspect-[3/4] rounded-r-xl rounded-l-sm book-3d shrink-0 ${t.bg} ${t.text} p-3 pl-4 flex flex-col justify-between border ${t.border}">
+          <span class="text-[8px] font-bold tracking-widest uppercase ${t.accent}">NAEIL LIBRARY</span>
+          <p class="font-serif-kr font-bold text-xs leading-snug line-clamp-4 break-keep">${escapeHTML(book.bookTitle)}</p>
+          <span class="text-[10px] opacity-85 truncate">${escapeHTML(book.author)}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 3. 초기화 및 데이터 스토리지 관리
+    // =========================================================
+    function initApp() {
+      loadCustomPastorPhotos();
+      loadBooks();
+      loadLikedIds();
+      populatePastorSelect('부목사');
+      renderAll();
+
+      if (window.location.hash === '#pastor') {
+        switchPageMode('pastor');
+      }
+    }
+
+    function loadCustomPastorPhotos() {
+      try {
+        const raw = localStorage.getItem(PASTOR_PHOTOS_KEY);
+        if (raw) customPastorPhotos = JSON.parse(raw);
+      } catch (e) {
+        customPastorPhotos = {};
+      }
+    }
+
+    function saveCustomPastorPhotos() {
+      try {
+        localStorage.setItem(PASTOR_PHOTOS_KEY, JSON.stringify(customPastorPhotos));
+      } catch (e) {
+        showToast('사진 용량이 너무 커서 저장하지 못했습니다. 더 작은 이미지를 선택해 주세요.');
+      }
+    }
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          books = JSON.parse(raw);
+        } else {
+          books = [...INITIAL_BOOKS];
+          saveBooks();
+        }
+      } catch (e) {
+        books = [...INITIAL_BOOKS];
+      }
+    }
+
+    function saveBooks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      } catch (e) {
+        console.error('저장 오류:', e);
+      }
+    }
+
+    function loadLikedIds() {
+      try {
+        const raw = localStorage.getItem(LIKED_KEY);
+        if (raw) likedIds = new Set(JSON.parse(raw));
+      } catch (e) {
+        likedIds = new Set();
+      }
+    }
+
+    function saveLikedIds() {
+      try {
+        localStorage.setItem(LIKED_KEY, JSON.stringify(Array.from(likedIds)));
+      } catch (e) {}
+    }
+
+    function getMasterPin() {
+      return localStorage.getItem(MASTER_PIN_KEY) || '0000';
+    }
+
+    // =========================================================
+    // 4. 페이지 전환 및 인증 로직 (등록암호 고정 / 마스터 암호 변경)
+    // =========================================================
+    function switchPageMode(mode) {
+      const memberView = document.getElementById('memberPageView');
+      const pastorView = document.getElementById('pastorPageView');
+      const navMemberBtn = document.getElementById('navMemberBtn');
+      const navPastorBtn = document.getElementById('navPastorBtn');
+
+      if (mode === 'pastor') {
+        memberView.classList.add('hidden');
+        pastorView.classList.remove('hidden');
+        navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
+        navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        updatePastorPageAuthUI();
+      } else {
+        pastorView.classList.add('hidden');
+        memberView.classList.remove('hidden');
+        navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
+        navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        renderAll();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updatePastorPageAuthUI() {
+      const gate = document.getElementById('pastorAuthGate');
+      const workspace = document.getElementById('pastorWorkspace');
+      const badge = document.getElementById('authRoleBadge');
+
+      if (isPastorAuthenticated) {
+        gate.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        badge.textContent = authPermissionType === 'master' ? '마스터 관리자 인증됨' : '목회자 등록암호 인증됨';
+        renderPastorPhotoStatusGrid();
+        renderPastorManageList();
+      } else {
+        gate.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        document.getElementById('pastorPinInput').value = '';
+        document.getElementById('pastorAuthError').classList.add('hidden');
+      }
+    }
+
+    function handlePastorAuthSubmit(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('pastorPinInput').value.trim();
+      const masterPin = getMasterPin();
+      const errEl = document.getElementById('pastorAuthError');
+
+      if (inputVal === masterPin) {
+        isPastorAuthenticated = true;
+        authPermissionType = 'master';
+        errEl.classList.add('hidden');
+        updatePastorPageAuthUI();
+        showToast('마스터 암호로 인증되었습니다.');
+      } else if (inputVal === REGISTER_PIN) {
+        isPastorAuthenticated = true;
+        authPermissionType = 'register';
+        errEl.classList.add('hidden');
+        updatePastorPageAuthUI();
+        showToast('목회자 등록암호로 인증되었습니다.');
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function lockPastorWorkspace() {
+      isPastorAuthenticated = false;
+      authPermissionType = '';
+      resetPastorInlineForm();
+      updatePastorPageAuthUI();
+      showToast('목회자 등록 페이지가 잠금 처리되었습니다.');
+    }
+
+    function openMasterPinModal() {
+      document.getElementById('currentMasterPinInput').value = '';
+      document.getElementById('newMasterPinInput').value = '';
+      document.getElementById('confirmMasterPinInput').value = '';
+      document.getElementById('masterPinError').classList.add('hidden');
+      document.getElementById('masterPinModal').classList.remove('hidden');
+    }
+
+    function closeMasterPinModal() {
+      document.getElementById('masterPinModal').classList.add('hidden');
+    }
+
+    function handleChangeMasterPin(e) {
+      e.preventDefault();
+      const curr = document.getElementById('currentMasterPinInput').value.trim();
+      const next = document.getElementById('newMasterPinInput').value.trim();
+      const conf = document.getElementById('confirmMasterPinInput').value.trim();
+      const err = document.getElementById('masterPinError');
+
+      if (curr !== getMasterPin()) {
+        err.textContent = '현재 마스터 암호가 일치하지 않습니다.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (next.length < 4) {
+        err.textContent = '새 마스터 암호는 4자리 이상 입력해 주세요.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (next !== conf) {
+        err.textContent = '새 마스터 암호 확인이 일치하지 않습니다.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem(MASTER_PIN_KEY, next);
+      closeMasterPinModal();
+      showToast('마스터 암호가 성공적으로 변경되었습니다.');
+    }
+
+    // =========================================================
+    // 5. 교인 열람 화면 렌더링
+    // =========================================================
+    function renderAll() {
+      renderRosterChips();
+      renderMemberCards();
+      renderPastorPhotoStatusGrid();
+      renderPastorManageList();
+    }
+
+    function renderPastorPhotoStatusGrid() {
+      const grid = document.getElementById('pastorPhotoStatusGrid');
+      if (!grid) return;
+
+      grid.innerHTML = PASTORS_ROSTER.map(p => {
+        const hasPhoto = Boolean(customPastorPhotos[`${p.role}:${p.name}`]);
+        return `
+          <button
+            type="button"
+            onclick="triggerSinglePhotoUpload('${escapeHTML(p.role)}', '${escapeHTML(p.name)}')"
+            class="flex flex-col items-center p-2 rounded-xl bg-white/90 border ${hasPhoto ? 'border-sage/50' : 'border-sand'} hover:border-navy transition text-center group"
+            title="${escapeHTML(p.name)} 목사님 사진 등록/변경"
+          >
+            <div class="relative mb-1.5">
+              ${generatePastorAvatarHTML(p.name, p.role, 'w-10 h-10')}
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full ${hasPhoto ? 'bg-sage' : 'bg-navy'} text-white text-[9px] flex items-center justify-center shadow-2xs">
+                <i class="fa-solid ${hasPhoto ? 'fa-check' : 'fa-camera'}"></i>
+              </span>
+            </div>
+            <span class="text-[11px] font-bold text-navy truncate w-full">${escapeHTML(p.name)}</span>
+            <span class="text-[9px] text-slate-400">${hasPhoto ? '등록됨' : '사진선택'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function triggerSinglePhotoUpload(role, name) {
+      targetSinglePhotoPastor = { role, name };
+      const input = document.getElementById('singlePastorPhotoInput');
+      if (input) input.click();
+    }
+
+    function handleSingleGridPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !targetSinglePhotoPastor) return;
+
+      const { role, name } = targetSinglePhotoPastor;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          customPastorPhotos[`${role}:${name}`] = canvas.toDataURL('image/jpeg', 0.88);
+          saveCustomPastorPhotos();
+          renderAll();
+          showToast(`${name} 목사님의 프로필 사진이 등록되었습니다.`);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function removeCustomPastorPhoto() {
+      const role = document.getElementById('inputRole').value;
+      const name = document.getElementById('inputPastorName').value;
+      delete customPastorPhotos[`${role}:${name}`];
+      saveCustomPastorPhotos();
+      updatePastorPhotoPreview();
+      renderAll();
+      showToast(`${name} 목사님의 프로필 사진이 기본 아이콘으로 변경되었습니다.`);
+    }
+
+    /**
+     * 부목사님 사진 13장(주원일_목사.jpg 등) 다중 선택 시 파일명 기준 자동 매칭 업로드
+     */
+    function handleBulkPastorPhotosUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      let matchedCount = 0;
+      let processedCount = 0;
+
+      files.forEach(file => {
+        // NFC 정규화로 한글 자소 분리(NFD) 파일명도 정확히 매칭
+        const normalizedFileName = file.name.normalize('NFC');
+        const matchedPastor = PASTORS_ROSTER.find(p => normalizedFileName.includes(p.name));
+
+        if (!matchedPastor) {
+          processedCount++;
+          if (processedCount === files.length && matchedCount === 0) {
+            showToast('파일명에서 일치하는 목사님 성함을 찾지 못했습니다.');
+          }
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const size = 200;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+            customPastorPhotos[`${matchedPastor.role}:${matchedPastor.name}`] = canvas.toDataURL('image/jpeg', 0.88);
+            matchedCount++;
+            processedCount++;
+
+            if (processedCount === files.length) {
+              saveCustomPastorPhotos();
+              updatePastorPhotoPreview();
+              renderAll();
+              showToast(`총 ${matchedCount}명의 목회자 프로필 사진이 자동으로 연결되었습니다!`);
+            }
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      e.target.value = '';
+    }
+
+    function setCoverMode(mode) {
+      currentCoverMode = mode;
+      const themeBtn = document.getElementById('coverModeThemeBtn');
+      const urlBtn = document.getElementById('coverModeUrlBtn');
+      const themeBox = document.getElementById('coverThemeSelector');
+      const urlBox = document.getElementById('coverUrlInputBox');
+
+      if (mode === 'url') {
+        urlBtn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-navy text-white';
+        themeBtn.className = 'px-3 py-1 rounded-xl text-xs font-semibold bg-white border border-sand text-slate-600';
+        themeBox.classList.add('hidden');
+        urlBox.classList.remove('hidden');
+      } else {
+        themeBtn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-navy text-white';
+        urlBtn.className = 'px-3 py-1 rounded-xl text-xs font-semibold bg-white border border-sand text-slate-600';
+        urlBox.classList.add('hidden');
+        themeBox.classList.remove('hidden');
+      }
+    }
+
+    function updateCharCount() {
+      const val = document.getElementById('inputRecommendation').value || '';
+      document.getElementById('recCharCount').textContent = `${val.length} / 300자`;
+    }
+
+    function handleSaveBook(e) {
+      e.preventDefault();
+      const editingId = document.getElementById('editingBookId').value;
+      const role = document.getElementById('inputRole').value;
+      const pastorName = document.getElementById('inputPastorName').value;
+      const department = document.getElementById('inputDepartment').value.trim();
+      const bookTitle = document.getElementById('inputBookTitle').value.trim();
+      const author = document.getElementById('inputAuthor').value.trim();
+      const publisher = document.getElementById('inputPublisher').value.trim();
+      const callNumber = document.getElementById('inputCallNumber').value.trim();
+      const recommendation = document.getElementById('inputRecommendation').value.trim();
+      const selectedTheme = document.querySelector('input[name="coverTheme"]:checked')?.value || 'navy';
+      const coverUrl = currentCoverMode === 'url' ? document.getElementById('inputCoverUrl').value.trim() : '';
+
+      if (!bookTitle || !author || !recommendation) {
+        showToast('도서명, 저자, 추천의 글을 모두 입력해 주세요.');
+        return;
+      }
+
+      if (editingId) {
+        const idx = books.findIndex(b => b.id === editingId);
+        if (idx !== -1) {
+          books[idx] = {
+            ...books[idx],
+            role,
+            pastorName,
+            department,
+            bookTitle,
+            author,
+            publisher,
+            callNumber,
+            coverTheme: selectedTheme,
+            coverUrl,
+            recommendation
+          };
+          showToast(`${pastorName} 목사님의 추천 도서가 수정되었습니다.`);
+        }
+      } else {
+        // 동일 목회자 기존 등록 도서가 있는 경우 덮어쓰기 또는 추가
+        const existingIdx = books.findIndex(b => b.role === role && b.pastorName === pastorName);
+        const newRecord = {
+          id: 'book-' + Date.now(),
+          role,
+          pastorName,
+          department,
+          bookTitle,
+          author,
+          publisher,
+          callNumber,
+          coverTheme: selectedTheme,
+          coverUrl,
+          recommendation,
+          likes: 0,
+          createdAt: new Date().toISOString().slice(0, 10)
+        };
+
+        if (existingIdx !== -1) {
+          newRecord.likes = books[existingIdx].likes || 0;
+          books[existingIdx] = newRecord;
+          showToast(`${pastorName} 목사님의 추천 도서가 새 도서로 업데이트되었습니다.`);
+        } else {
+          books.unshift(newRecord);
+          showToast(`${pastorName} 목사님의 추천 도서가 등록되었습니다!`);
+        }
+      }
+
+      saveBooks();
+      resetPastorInlineForm();
+      renderAll();
+    }
+
+    function startEditBook(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      document.getElementById('editingBookId').value = book.id;
+      document.getElementById('inputRole').value = book.role;
+      populatePastorSelect(book.role, book.pastorName);
+      document.getElementById('inputDepartment').value = book.department || '';
+      document.getElementById('inputBookTitle').value = book.bookTitle;
+      document.getElementById('inputAuthor').value = book.author;
+      document.getElementById('inputPublisher').value = book.publisher || '';
+      document.getElementById('inputCallNumber').value = book.callNumber || '';
+      document.getElementById('inputRecommendation').value = book.recommendation;
+      updateCharCount();
+
+      if (book.coverUrl) {
+        setCoverMode('url');
+        document.getElementById('inputCoverUrl').value = book.coverUrl;
+      } else {
+        setCoverMode('theme');
+        const radio = document.querySelector(`input[name="coverTheme"][value="${book.coverTheme || 'navy'}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      document.getElementById('formSectionTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-gold mr-2"></i>${escapeHTML(book.pastorName)} 목사님 추천 도서 수정`;
+      document.getElementById('submitBookBtn').innerHTML = `<i class="fa-solid fa-check mr-1.5 text-gold-light"></i>수정 내용 저장`;
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      document.getElementById('pastorBookForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetPastorInlineForm() {
+      document.getElementById('editingBookId').value = '';
+      document.getElementById('pastorBookForm').reset();
+      document.getElementById('inputRole').value = '부목사';
+      populatePastorSelect('부목사');
+      setCoverMode('theme');
+      updateCharCount();
+      document.getElementById('formSectionTitle').innerHTML = `<i class="fa-solid fa-book-medical text-gold mr-2"></i>새 추천 도서 등록하기`;
+      document.getElementById('submitBookBtn').innerHTML = `<i class="fa-solid fa-check mr-1.5 text-gold-light"></i>추천 도서 등록 완료`;
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function requestDeleteBook(bookId) {
+      if (pendingDeleteId === bookId) {
+        books = books.filter(b => b.id !== bookId);
+        pendingDeleteId = null;
+        saveBooks();
+        renderAll();
+        showToast('선택하신 추천 도서가 삭제되었습니다.');
+      } else {
+        pendingDeleteId = bookId;
+        renderPastorManageList();
+        showToast('삭제 확인을 위해 [삭제 확정] 버튼을 한 번 더 눌러주세요.');
+        setTimeout(() => {
+          if (pendingDeleteId === bookId) {
+            pendingDeleteId = null;
+            renderPastorManageList();
+          }
+        }, 4000);
+      }
+    }
+
+    function renderPastorManageList() {
+      const container = document.getElementById('pastorManageList');
+      const countEl = document.getElementById('adminBookCount');
+      countEl.textContent = `총 ${books.length}권`;
+
+      if (books.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">아직 등록된 추천 도서가 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = books.map(book => {
+        const isConfirming = pendingDeleteId === book.id;
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-ivory/70 border border-sand">
+            <div class="flex items-center gap-3 min-w-0">
+              ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-10 h-10')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-navy">${escapeHTML(book.pastorName)} ${escapeHTML(book.role)}</span>
+                  <span class="text-xs text-slate-400">|</span>
+                  <span class="font-serif-kr font-bold text-sm text-navy truncate">『${escapeHTML(book.bookTitle)}』</span>
+                </div>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(book.author)} · ${escapeHTML(book.recommendation)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <button
+                onclick="startEditBook('${book.id}')"
+                class="px-3 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy hover:border-gold transition"
+              >
+                <i class="fa-solid fa-pen mr-1 text-gold"></i>수정
+              </button>
+              <button
+                onclick="requestDeleteBook('${book.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  isConfirming
+                    ? 'bg-red-600 text-white'
+                    : 'bg-white border border-sand text-red-600 hover:bg-red-50'
+                }"
+              >
+                <i class="fa-solid fa-trash-can mr-1"></i>${isConfirming ? '삭제 확정' : '삭제'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRosterChips() {
+      const container = document.getElementById('rosterChipContainer');
+      const badge = document.getElementById('participationBadge');
+      if (!container || !badge) return;
+
+      const registeredSet = new Set(books.map(b => `${b.role}:${b.pastorName}`));
+      const registeredCount = PASTORS_ROSTER.filter(p => registeredSet.has(`${p.role}:${p.name}`)).length;
+      badge.textContent = `총 ${PASTORS_ROSTER.length}명 중 ${registeredCount}명 등록 완료`;
+
+      container.innerHTML = PASTORS_ROSTER.map(p => {
+        const isDone = registeredSet.has(`${p.role}:${p.name}`);
+        return `
+          <button
+            type="button"
+            onclick="filterByPastorName('${escapeHTML(p.name)}')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              isDone
+                ? 'bg-gold-pale/80 border-gold/50 text-navy hover:bg-gold-light/60'
+                : 'bg-ivory/60 border-sand text-slate-400 hover:text-navy hover:border-slate-300'
+            }"
+            title="${escapeHTML(p.titleLabel)} (${isDone ? '등록 완료' : '선정 중'})"
+          >
+            <span class="w-1.5 h-1.5 rounded-full ${isDone ? 'bg-sage' : 'bg-slate-300'}"></span>
+            <span>${escapeHTML(p.name)}</span>
+            <span class="text-[10px] opacity-75">${p.role === '담임목사' ? '담임' : '부'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterByPastorName(name) {
+      const searchEl = document.getElementById('searchInput');
+      if (!searchEl) return;
+      searchEl.value = searchEl.value.trim() === name ? '' : name;
+      renderMemberCards();
+      document.getElementById('memberBooksGrid')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setRoleFilter(role) {
+      currentRoleFilter = role;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === role;
+        btn.className = isActive
+          ? 'filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-navy text-white transition shrink-0'
+          : 'filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white border border-sand text-slate-600 hover:text-navy transition shrink-0';
+      });
+      renderMemberCards();
+    }
+
+    function renderMemberCards() {
+      const grid = document.getElementById('memberBooksGrid');
+      if (!grid) return;
+
+      const showPending = document.getElementById('showPendingToggle')?.checked ?? true;
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const bookMap = new Map();
+      books.forEach(b => {
+        bookMap.set(`${b.role}:${b.pastorName}`, b);
+      });
+
+      const items = PASTORS_ROSTER.filter(p => {
+        if (currentRoleFilter !== 'ALL' && p.role !== currentRoleFilter) return false;
+        const book = bookMap.get(`${p.role}:${p.name}`);
+        if (!book && !showPending) return false;
+
+        if (query) {
+          const haystack = [
+            p.name,
+            p.role,
+            p.department,
+            book ? book.bookTitle : '',
+            book ? book.author : '',
+            book ? book.publisher : '',
+            book ? book.recommendation : ''
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-sand p-10 text-center text-slate-500">
+            <i class="fa-solid fa-book-open text-3xl text-gold/60 mb-3"></i>
+            <p class="text-sm font-semibold text-navy">조건에 맞는 추천 도서가 없습니다.</p>
+            <p class="text-xs mt-1">검색어나 필터 조건을 변경해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(p => {
+        const book = bookMap.get(`${p.role}:${p.name}`);
+        if (!book) {
+          return `
+            <article class="bg-white/70 rounded-3xl border border-dashed border-sand p-6 flex flex-col justify-between">
+              <div class="flex items-center gap-3 mb-4">
+                ${generatePastorAvatarHTML(p.name, p.role, 'w-11 h-11')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-navy">${escapeHTML(p.name)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory text-slate-500 border border-sand">${escapeHTML(p.role)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHTML(p.department)}</p>
+                </div>
+              </div>
+              <div class="flex-1 flex flex-col items-center justify-center py-8 text-center bg-ivory/60 rounded-2xl border border-sand/60">
+                <i class="fa-regular fa-hourglass-half text-gold text-xl mb-2"></i>
+                <p class="text-xs font-bold text-navy">신년 추천 도서 선정 중</p>
+                <p class="text-[11px] text-slate-400 mt-1">곧 은혜로운 추천 도서로 찾아뵙겠습니다.</p>
+              </div>
+            </article>
+          `;
+        }
+
+        const isLiked = likedIds.has(book.id);
+        return `
+          <article class="bg-white rounded-3xl border border-sand p-6 shadow-2xs hover:shadow-md hover:border-gold/50 transition flex flex-col justify-between">
+            <div>
+              <!-- 목회자 프로필 헤더 -->
+              <div class="flex items-center gap-3 pb-4 mb-4 border-b border-sand/70">
+                ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-11 h-11')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-navy">${escapeHTML(book.pastorName)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      book.role === '담임목사' ? 'bg-navy text-gold-light' : 'bg-gold-pale text-navy'
+                    }">${escapeHTML(book.role)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHTML(book.department || p.department)}</p>
+                </div>
+              </div>
+
+              <!-- 도서 정보 -->
+              <div class="flex gap-4 mb-4">
+                ${generateBookCoverHTML(book)}
+                <div class="min-w-0 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h4 class="font-serif-kr font-bold text-base text-navy leading-snug break-keep mb-1.5">
+                      『${escapeHTML(book.bookTitle)}』
+                    </h4>
+                    <p class="text-xs text-slate-600 font-medium truncate">${escapeHTML(book.author)}</p>
+                    ${book.publisher ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHTML(book.publisher)}</p>` : ''}
+                  </div>
+                  ${book.callNumber ? `
+                    <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ivory border border-sand text-[11px] font-semibold text-navy w-fit">
+                      <i class="fa-solid fa-barcode text-gold text-[10px]"></i>
+                      <span>${escapeHTML(book.callNumber)}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- 추천의 글 -->
+              <div class="bg-ivory/80 rounded-2xl p-4 border border-sand/70 mb-4">
+                <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed break-keep">
+                  “${escapeHTML(book.recommendation)}”
+                </p>
+              </div>
+            </div>
+
+            <!-- 카드 하단 액션 -->
+            <div class="flex items-center justify-between pt-2">
+              <button
+                type="button"
+                onclick="toggleLike('${book.id}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  isLiked
+                    ? 'bg-red-50 border-red-200 text-red-600'
+                    : 'bg-white border-sand text-slate-500 hover:text-red-500 hover:border-red-200'
+                }"
+              >
+                <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                <span>은혜돼요 ${book.likes || 0}</span>
+              </button>
+              <a
+                href="http://lib.naeil.kr"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-semibold text-navy hover:text-gold transition"
+              >
+                도서관 소장확인 <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleLike(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      if (likedIds.has(bookId)) {
+        likedIds.delete(bookId);
+        book.likes = Math.max(0, (book.likes || 0) - 1);
+      } else {
+        likedIds.add(bookId);
+        book.likes = (book.likes || 0) + 1;
+      }
+      saveLikedIds();
+      saveBooks();
+      renderMemberCards();
+    }
+
+    function copyBulletinSummary() {
+      if (books.length === 0) {
+        showToast('복사할 추천 도서가 아직 없습니다.');
+        return;
+      }
+
+      const lines = [
+        '📖 [2027 내일교회 목회자 신년 추천 도서]',
+        '내일비전센터 4층 내일비전도서관 (http://lib.naeil.kr)',
+        ''
+      ];
+
+      PASTORS_ROSTER.forEach(p => {
+        const b = books.find(item => item.role === p.role && item.pastorName === p.name);
+        if (!b) return;
+        const meta = [b.author, b.publisher, b.callNumber ? `청구기호 ${b.callNumber}` : ''].filter(Boolean).join(' · ');
+        lines.push(`■ ${b.pastorName} ${b.role}`);
+        lines.push(`  『${b.bookTitle}』 (${meta})`);
+        lines.push(`  "${b.recommendation}"`);
+        lines.push('');
+      });
+
+      const text = lines.join('\n').trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('주보·카톡 공유용 목록이 클립보드에 복사되었습니다!'))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('주보·카톡 공유용 목록이 클립보드에 복사되었습니다!');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 브라우저 권한을 확인해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function populatePastorSelect(role, selectedName = '') {
+      const selectEl = document.getElementById('inputPastorName');
+      if (!selectEl) return;
+
+      const filtered = PASTORS_ROSTER.filter(p => p.role === role);
+      selectEl.innerHTML = filtered.map(p => (
+        `<option value="${escapeHTML(p.name)}">${escapeHTML(p.name)} (${escapeHTML(p.role)})</option>`
+      )).join('');
+
+      if (selectedName && filtered.some(p => p.name === selectedName)) {
+        selectEl.value = selectedName;
+      }
+      handlePastorNameChange();
+    }
+
+    function handleRoleChange() {
+      const role = document.getElementById('inputRole').value;
+      populatePastorSelect(role);
+    }
+
+    function handlePastorNameChange() {
+      const role = document.getElementById('inputRole').value;
+      const name = document.getElementById('inputPastorName').value;
+      const pastor = PASTORS_ROSTER.find(p => p.role === role && p.name === name);
+      const deptInput = document.getElementById('inputDepartment');
+      if (deptInput && pastor) {
+        deptInput.value = pastor.department || '';
+      }
+      updatePastorPhotoPreview();
+    }
+
+    function updatePastorPhotoPreview() {
+      renderPastorPhotoStatusGrid();
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        books,
+        customPastorPhotos
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `naeil-book-curation-2027-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('추천 도서 및 사진 백업 파일이 저장되었습니다.');
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (!data || !Array.isArray(data.books)) {
+            showToast('올바른 백업 JSON 파일이 아닙니다.');
+            return;
+          }
+          books = data.books;
+          if (data.customPastorPhotos && typeof data.customPastorPhotos === 'object') {
+            customPastorPhotos = data.customPastorPhotos;
+            saveCustomPastorPhotos();
+          }
+          saveBooks();
+          renderAll();
+          showToast(`총 ${books.length}권의 추천 도서 데이터를 복원했습니다.`);
+        } catch (err) {
+          showToast('백업 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // 페이지 로드 시 앱 초기화
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
