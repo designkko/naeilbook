@@ -166,8 +166,8 @@
           <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
               href="http://lib.naeil.kr"
-              target="_blank"
-              rel="noopener noreferrer"
+              target="naeilLibraryWindow"
+              onclick="openLibraryLink(event, this.href)"
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-navy text-white text-xs sm:text-sm font-semibold hover:bg-navy-light transition shadow-sm"
             >
               <i class="fa-solid fa-magnifying-glass text-gold-light"></i>
@@ -230,8 +230,8 @@
         </div>
         <a
           href="http://lib.naeil.kr"
-          target="_blank"
-          rel="noopener noreferrer"
+          target="naeilLibraryWindow"
+          onclick="openLibraryLink(event, this.href)"
           class="px-5 py-3 rounded-2xl bg-gold text-white font-bold text-sm hover:opacity-95 transition shrink-0 shadow-md"
         >
           도서관 홈페이지 바로가기 <i class="fa-solid fa-arrow-up-right-from-square ml-1.5"></i>
@@ -3378,8 +3378,8 @@
               </button>
               <a
                 href="${escapeHTML(book.libraryUrl || 'http://lib.naeil.kr')}"
-                target="_blank"
-                rel="noopener noreferrer"
+                target="naeilLibraryWindow"
+                onclick="openLibraryLink(event, this.href)"
                 class="text-xs font-semibold text-navy hover:text-gold transition"
               >
                 도서관 소장확인 <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i>
@@ -3388,6 +3388,21 @@
           </article>
         `;
       }).join('');
+    }
+
+    let libraryWindowRef = null;
+    function openLibraryLink(e, url) {
+      if (e) e.preventDefault();
+      const targetUrl = url || 'http://lib.naeil.kr';
+      try {
+        if (libraryWindowRef && !libraryWindowRef.closed) {
+          libraryWindowRef.location.href = targetUrl;
+          libraryWindowRef.focus();
+          return;
+        }
+      } catch (err) {}
+      libraryWindowRef = window.open(targetUrl, 'naeilLibraryWindow');
+      if (libraryWindowRef) libraryWindowRef.focus();
     }
 
     function toggleLike(bookId) {
