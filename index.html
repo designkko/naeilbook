@@ -390,36 +390,6 @@
             </button>
           </div>
 
-          <!-- 부목사님 사진 13장 일괄 자동 매칭 업로드 박스 -->
-          <div class="mb-6 bg-gold-pale/60 rounded-2xl p-4 sm:p-5 border border-gold/40 space-y-4">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-navy text-gold-light flex items-center justify-center shrink-0 mt-0.5">
-                  <i class="fa-solid fa-images"></i>
-                </div>
-                <div>
-                  <h4 class="text-xs sm:text-sm font-bold text-navy">목회자 프로필 사진 등록 (일괄 / 개별)</h4>
-                  <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed break-keep">
-                    압축 해제하신 사진 파일들(예: <code class="bg-white px-1.5 py-0.5 rounded text-navy font-semibold">주원일_목사.jpg</code> 등 13장 전체)을 한 번에 선택하시면 각 목사님 프로필에 자동 연결되며, 아래 명단에서 개별 사진도 바로 등록할 수 있습니다.
-                  </p>
-                </div>
-              </div>
-              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition shrink-0 shadow-2xs">
-                <i class="fa-solid fa-folder-open mr-1.5 text-gold-light"></i>사진 여러 장 한 번에 선택
-                <input type="file" id="bulkPastorPhotosInput" accept="image/*" multiple onchange="handleBulkPastorPhotosUpload(event)" class="hidden" />
-              </label>
-            </div>
-
-            <!-- 14명 목회자 사진 등록 현황 및 개별 업로드 그리드 -->
-            <div class="pt-3 border-t border-gold/25">
-              <p class="text-[11px] font-bold text-navy mb-2.5">목회자별 사진 현황 (클릭하여 개별 사진 등록/변경)</p>
-              <div id="pastorPhotoStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
-                <!-- JS로 14명 프로필 아바타 및 업로드 트리거 렌더링 -->
-              </div>
-              <input type="file" id="singlePastorPhotoInput" accept="image/*" onchange="handleSingleGridPhotoUpload(event)" class="hidden" />
-            </div>
-          </div>
-
           <form id="pastorBookForm" onsubmit="handleSaveBook(event)" class="space-y-6">
             <input type="hidden" id="editingBookId" value="" />
 
@@ -609,6 +579,36 @@
           </div>
         </div>
 
+        <!-- 목회자 프로필 사진 등록 (일괄 / 개별) -->
+        <div class="bg-gold-pale/60 rounded-3xl p-5 sm:p-6 border border-gold/40 space-y-4 shadow-2xs">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-navy text-gold-light flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-images"></i>
+              </div>
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-navy">목회자 프로필 사진 등록 (일괄 / 개별)</h4>
+                <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed break-keep">
+                  압축 해제하신 사진 파일들(예: <code class="bg-white px-1.5 py-0.5 rounded text-navy font-semibold">주원일_목사.jpg</code> 등 13장 전체)을 한 번에 선택하시면 각 목사님 프로필에 자동 연결되며, 아래 명단에서 개별 사진도 바로 등록할 수 있습니다.
+                </p>
+              </div>
+            </div>
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition shrink-0 shadow-2xs">
+              <i class="fa-solid fa-folder-open mr-1.5 text-gold-light"></i>사진 여러 장 한 번에 선택
+              <input type="file" id="bulkPastorPhotosInput" accept="image/*" multiple onchange="handleBulkPastorPhotosUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- 목회자 사진 등록 현황 및 개별 업로드 그리드 -->
+          <div class="pt-3 border-t border-gold/25">
+            <p class="text-[11px] font-bold text-navy mb-2.5">목회자별 사진 현황 (클릭하여 개별 사진 등록/변경)</p>
+            <div id="pastorPhotoStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+              <!-- JS로 프로필 아바타 및 업로드 트리거 렌더링 -->
+            </div>
+            <input type="file" id="singlePastorPhotoInput" accept="image/*" onchange="handleSingleGridPhotoUpload(event)" class="hidden" />
+          </div>
+        </div>
+
         <!-- 목회자 명단 관리 (추가 / 삭제) -->
         <div class="bg-white rounded-3xl border border-sand p-6 sm:p-8 shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-sand">
@@ -618,16 +618,7 @@
               </h3>
               <p class="text-xs text-slate-500 mt-0.5">새로 부임하신 목회자를 추가하거나 명단에서 삭제할 수 있습니다.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="adminRosterCount" class="text-xs font-bold text-slate-500">총 14명</span>
-              <button
-                type="button"
-                onclick="resetDefaultRoster()"
-                class="px-3 py-1.5 rounded-xl bg-ivory border border-sand text-xs font-semibold text-slate-600 hover:text-navy hover:border-gold transition"
-              >
-                <i class="fa-solid fa-rotate-left mr-1"></i>기본 명단 복원
-              </button>
-            </div>
+            <span id="adminRosterCount" class="text-xs font-bold text-slate-500">총 14명</span>
           </div>
 
           <!-- 목회자 추가 폼 -->
