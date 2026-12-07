@@ -13,6 +13,9 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -337,14 +340,22 @@
               <i class="fa-solid fa-feather-pointed text-lg"></i>
             </div>
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="font-serif-kr text-lg sm:text-xl font-bold text-navy">목회자 신년 추천 도서 등록</h2>
                 <span id="authRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-pale text-navy">등록 권한 인증됨</span>
+                <span id="dbStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">로컬 저장 모드</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">목사님 성함을 선택하시고 추천 도서 정보와 성도님께 전할 짧은 글을 작성해 주세요.</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              onclick="openFirebaseModal()"
+              title="Firebase Firestore 실시간 공유 DB 연결 설정"
+              class="px-3.5 py-2 rounded-xl bg-white border border-sand text-xs font-bold text-navy hover:bg-ivory transition"
+            >
+              <i class="fa-solid fa-database mr-1 text-gold"></i>DB 설정
+            </button>
             <button
               onclick="switchPageMode('member')"
               class="px-3.5 py-2 rounded-xl bg-ivory border border-sand text-xs font-bold text-navy hover:bg-gold-pale transition"
@@ -747,6 +758,77 @@
     </div>
   </div>
 
+  <!-- Firebase DB 설정 모달 -->
+  <div id="firebaseModal" class="hidden fixed inset-0 z-50 bg-navy/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-sand max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-database text-gold"></i>
+          <h3 class="font-serif-kr font-bold text-base text-navy">Firebase 실시간 DB 연결 설정</h3>
+        </div>
+        <button onclick="closeFirebaseModal()" class="text-slate-400 hover:text-navy">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="firebaseModalStatusBox" class="mb-4 p-3 rounded-2xl bg-ivory border border-sand text-xs text-slate-600">
+        현재 상태: <strong id="firebaseModalStatusText" class="text-navy">로컬 저장 모드</strong>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600">
+        <p class="leading-relaxed">
+          Firebase 콘솔(<strong>프로젝트 설정 &gt; 내 앱 &gt; 웹 앱 추가</strong>)에서 발급받은
+          <code class="bg-ivory px-1.5 py-0.5 rounded text-navy font-semibold">firebaseConfig</code> 객체(또는 JSON)를 아래에 그대로 붙여넣어 주세요.
+        </p>
+        <textarea
+          id="firebaseConfigInput"
+          rows="7"
+          placeholder='예시:
+{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project",
+  "storageBucket": "your-project.appspot.com",
+  "messagingSenderId": "1234567890",
+  "appId": "1:1234567890:web:abcdef"
+}'
+          class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-xs font-mono focus:outline-none focus:border-navy"
+        ></textarea>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          ※ 이 화면에서 저장하면 현재 브라우저에서 바로 DB가 연결됩니다. 모든 방문자가 동일한 DB를 사용하려면
+          <code class="bg-ivory px-1 rounded">index.html</code> 상단의 <code class="bg-ivory px-1 rounded">FIREBASE_CONFIG</code>에도 동일하게 반영해 GitHub에 올려야 합니다.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-4 mt-4 border-t border-sand">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="uploadAllLocalToCloud()"
+            class="px-3 py-2 rounded-xl bg-gold-pale/80 border border-gold/40 text-xs font-bold text-navy hover:bg-gold-light/60 transition"
+          >
+            <i class="fa-solid fa-cloud-arrow-up mr-1 text-gold"></i>현재 데이터 DB 업로드
+          </button>
+          <button
+            type="button"
+            onclick="disconnectFirebaseLocal()"
+            class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition"
+          >
+            연결 해제
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeFirebaseModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600">
+            닫기
+          </button>
+          <button type="button" onclick="saveFirebaseConfigFromModal()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+            연결 저장
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 알림 메시지 -->
   <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toastText" class="px-5 py-3 rounded-2xl bg-navy text-white text-xs sm:text-sm font-semibold shadow-lg border border-gold/40">
@@ -772,7 +854,18 @@
     const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
     const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
     const ROSTER_KEY = 'naeil_vision_lib_roster_2027';
+    const FIREBASE_CONFIG_KEY = 'naeil_vision_lib_firebase_config_2027';
     const REGISTER_PIN = '1234'; // 목회자 공통 등록암호 (고정값, 변경 불가)
+
+    // 모든 방문자가 공용 DB를 쓰려면 아래 FIREBASE_CONFIG 값을 채워 GitHub에 올려주세요.
+    const FIREBASE_CONFIG = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
 
     const DEFAULT_PASTORS_ROSTER = [
       { id: 'p-lee-kh', role: '담임목사', name: '이관형', titleLabel: '이관형 담임목사', department: '담임목사', photoUrl: '' },
@@ -791,38 +884,7 @@
       { id: 'p-koo-jh', role: '부목사', name: '구자훈', titleLabel: '구자훈 부목사', department: '온유3교구 / 중등부 / 사역위원회(러브영남)', photoUrl: '' }
     ];
 
-    const INITIAL_BOOKS = [
-      {
-        id: 'book-sample-1',
-        role: '담임목사',
-        pastorName: '이관형',
-        department: '담임목사',
-        bookTitle: '하나님을 아는 지식',
-        author: '제임스 패커',
-        publisher: 'IVP',
-        callNumber: '231 패88ㅎ',
-        coverTheme: 'navy',
-        coverUrl: '',
-        recommendation: '2027년 새해를 열며 내일교회 모든 성도님들이 하나님을 단순히 "아는 것"을 넘어 그분과 인격적으로 동행하는 기쁨을 누리시길 소망하며 이 책을 권합니다.',
-        likes: 24,
-        createdAt: '2026-12-01'
-      },
-      {
-        id: 'book-sample-2',
-        role: '부목사',
-        pastorName: '주원일',
-        department: '선임 / 온유4교구 / 미목위원회',
-        bookTitle: '주기도문, 하늘의 뜻을 땅에 심다',
-        author: 'N. T. 라이트',
-        publisher: '비아토르',
-        callNumber: '226.9 라68ㅈ',
-        coverTheme: 'sage',
-        coverUrl: '',
-        recommendation: '새해의 첫 기도를 주님께서 가르쳐 주신 기도로 시작해 봅시다. 우리의 일상과 가정, 교회가 하나님의 나라로 세워지는 은혜를 경험하게 될 것입니다.',
-        likes: 15,
-        createdAt: '2026-12-02'
-      }
-    ];
+    const INITIAL_BOOKS = [];
 
     // 전역 상태 변수
     let PASTORS_ROSTER = [];
@@ -836,6 +898,9 @@
     let pendingDeleteId = null;
     let pendingDeletePastorId = null;
     let targetSinglePhotoPastor = null;
+    let firestoreDb = null;
+    let isFirebaseConnected = false;
+    let firestoreUnsubscribers = [];
 
     // =========================================================
     // 2. 유틸리티 및 아바타 / 북커버 생성기
@@ -935,10 +1000,277 @@
       loadLikedIds();
       populatePastorSelect('부목사');
       renderAll();
+      initFirebaseIfConfigured();
 
       if (window.location.hash === '#pastor') {
         switchPageMode('pastor');
       }
+    }
+
+    // =========================================================
+    // 3-B. Firebase Firestore 실시간 DB 연동
+    // =========================================================
+    function getActiveFirebaseConfig() {
+      if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+        return { config: FIREBASE_CONFIG, source: 'code' };
+      }
+      try {
+        const raw = localStorage.getItem(FIREBASE_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) {
+            return { config: parsed, source: 'local' };
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function updateDbStatusUI(connected, projectId = '') {
+      isFirebaseConnected = connected;
+      const badge = document.getElementById('dbStatusBadge');
+      const modalStatus = document.getElementById('firebaseModalStatusText');
+      if (badge) {
+        if (connected) {
+          badge.textContent = `실시간 DB 연결됨 (${projectId})`;
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage/15 text-sage';
+        } else {
+          badge.textContent = '로컬 저장 모드';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500';
+        }
+      }
+      if (modalStatus) {
+        modalStatus.textContent = connected ? `실시간 DB 연결됨 (${projectId})` : '로컬 저장 모드 (Firebase 미연결)';
+      }
+    }
+
+    function stopFirestoreSync() {
+      firestoreUnsubscribers.forEach(unsub => {
+        try { if (typeof unsub === 'function') unsub(); } catch (e) {}
+      });
+      firestoreUnsubscribers = [];
+      firestoreDb = null;
+      updateDbStatusUI(false);
+    }
+
+    function initFirebaseIfConfigured() {
+      const active = getActiveFirebaseConfig();
+      if (!active || typeof firebase === 'undefined') {
+        updateDbStatusUI(false);
+        return false;
+      }
+
+      try {
+        stopFirestoreSync();
+        let app;
+        if (firebase.apps && firebase.apps.length > 0) {
+          app = firebase.apps[0];
+          const existingOpts = app.options || {};
+          if (existingOpts.projectId !== active.config.projectId || existingOpts.apiKey !== active.config.apiKey) {
+            app = firebase.initializeApp(active.config, 'app-' + Date.now());
+          }
+        } else {
+          app = firebase.initializeApp(active.config);
+        }
+        firestoreDb = firebase.firestore(app);
+        updateDbStatusUI(true, active.config.projectId);
+        startFirestoreSync();
+        return true;
+      } catch (err) {
+        console.error('Firebase 초기화 오류:', err);
+        updateDbStatusUI(false);
+        showToast('Firebase 연결에 실패했습니다. 설정값을 확인해 주세요.');
+        return false;
+      }
+    }
+
+    function startFirestoreSync() {
+      if (!firestoreDb) return;
+
+      // 1) 추천 도서 실시간 동기화
+      const unsubBooks = firestoreDb.collection('curation_2027_books').onSnapshot(snapshot => {
+        const list = [];
+        snapshot.forEach(doc => {
+          list.push({ id: doc.id, ...doc.data() });
+        });
+        list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '') || (b.id || '').localeCompare(a.id || ''));
+        books = list;
+        saveBooksLocalOnly();
+        renderAll();
+      }, err => {
+        console.error('Firestore 도서 동기화 오류:', err);
+      });
+
+      // 2) 목회자 명단 실시간 동기화
+      const unsubRoster = firestoreDb.collection('curation_2027_meta').doc('roster').onSnapshot(doc => {
+        if (doc.exists && Array.isArray(doc.data().list)) {
+          PASTORS_ROSTER = doc.data().list;
+          saveRosterLocalOnly();
+          const roleEl = document.getElementById('inputRole');
+          if (roleEl) populatePastorSelect(roleEl.value);
+          renderAll();
+        } else {
+          // 최초 연결 시 기본 명단이 없으면 현재 명단을 초기 등록
+          syncRosterToCloud();
+        }
+      }, err => {
+        console.error('Firestore 명단 동기화 오류:', err);
+      });
+
+      // 3) 목회자 프로필 사진 실시간 동기화
+      const unsubPhotos = firestoreDb.collection('curation_2027_photos').onSnapshot(snapshot => {
+        const nextPhotos = {};
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          if (data && data.key && data.dataUrl) {
+            nextPhotos[data.key] = data.dataUrl;
+          }
+        });
+        customPastorPhotos = nextPhotos;
+        saveCustomPastorPhotosLocalOnly();
+        renderAll();
+      }, err => {
+        console.error('Firestore 사진 동기화 오류:', err);
+      });
+
+      // 4) 마스터 암호 동기화
+      const unsubConfig = firestoreDb.collection('curation_2027_meta').doc('config').onSnapshot(doc => {
+        if (doc.exists && doc.data().masterPin) {
+          localStorage.setItem(MASTER_PIN_KEY, doc.data().masterPin);
+        }
+      }, () => {});
+
+      firestoreUnsubscribers.push(unsubBooks, unsubRoster, unsubPhotos, unsubConfig);
+    }
+
+    function toPhotoDocId(key) {
+      return encodeURIComponent(key).replace(/\./g, '%2E');
+    }
+
+    async function syncBookToCloud(book) {
+      if (!firestoreDb || !book || !book.id) return;
+      try {
+        await firestoreDb.collection('curation_2027_books').doc(book.id).set(book);
+      } catch (e) {
+        console.error('도서 DB 저장 오류:', e);
+        showToast('DB 저장에 실패했습니다. Firestore 규칙 또는 네트워크를 확인해 주세요.');
+      }
+    }
+
+    async function deleteBookFromCloud(bookId) {
+      if (!firestoreDb || !bookId) return;
+      try {
+        await firestoreDb.collection('curation_2027_books').doc(bookId).delete();
+      } catch (e) {
+        console.error('도서 DB 삭제 오류:', e);
+      }
+    }
+
+    async function syncRosterToCloud() {
+      if (!firestoreDb) return;
+      try {
+        await firestoreDb.collection('curation_2027_meta').doc('roster').set({ list: PASTORS_ROSTER });
+      } catch (e) {
+        console.error('명단 DB 저장 오류:', e);
+      }
+    }
+
+    async function syncPhotoToCloud(key, dataUrl) {
+      if (!firestoreDb || !key || !dataUrl) return;
+      try {
+        await firestoreDb.collection('curation_2027_photos').doc(toPhotoDocId(key)).set({ key, dataUrl });
+      } catch (e) {
+        console.error('사진 DB 저장 오류:', e);
+      }
+    }
+
+    async function deletePhotoFromCloud(key) {
+      if (!firestoreDb || !key) return;
+      try {
+        await firestoreDb.collection('curation_2027_photos').doc(toPhotoDocId(key)).delete();
+      } catch (e) {
+        console.error('사진 DB 삭제 오류:', e);
+      }
+    }
+
+    async function uploadAllLocalToCloud() {
+      if (!firestoreDb) {
+        showToast('먼저 Firebase DB를 연결해 주세요.');
+        return;
+      }
+      try {
+        await syncRosterToCloud();
+        for (const b of books) {
+          await syncBookToCloud(b);
+        }
+        for (const [key, dataUrl] of Object.entries(customPastorPhotos)) {
+          await syncPhotoToCloud(key, dataUrl);
+        }
+        await firestoreDb.collection('curation_2027_meta').doc('config').set({ masterPin: getMasterPin() });
+        showToast(`현재 데이터(도서 ${books.length}권, 명단 ${PASTORS_ROSTER.length}명)를 DB에 업로드했습니다!`);
+      } catch (e) {
+        console.error('일괄 업로드 오류:', e);
+        showToast('DB 업로드 중 오류가 발생했습니다.');
+      }
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) return null;
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+        const parsed = {};
+        keys.forEach(k => {
+          const m = text.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
+          if (m && m[1]) parsed[k] = m[1].trim();
+        });
+        return parsed.apiKey && parsed.projectId ? parsed : null;
+      }
+    }
+
+    function openFirebaseModal() {
+      const modal = document.getElementById('firebaseModal');
+      const input = document.getElementById('firebaseConfigInput');
+      const active = getActiveFirebaseConfig();
+      if (active && input) {
+        input.value = JSON.stringify(active.config, null, 2);
+      }
+      updateDbStatusUI(isFirebaseConnected, active ? active.config.projectId : '');
+      modal.classList.remove('hidden');
+    }
+
+    function closeFirebaseModal() {
+      document.getElementById('firebaseModal').classList.add('hidden');
+    }
+
+    function saveFirebaseConfigFromModal() {
+      const raw = document.getElementById('firebaseConfigInput').value;
+      const parsed = parseFirebaseConfigInput(raw);
+      if (!parsed || !parsed.apiKey || !parsed.projectId) {
+        showToast('올바른 firebaseConfig(apiKey, projectId 포함)를 입력해 주세요.');
+        return;
+      }
+      localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(parsed));
+      if (initFirebaseIfConfigured()) {
+        closeFirebaseModal();
+        showToast('Firebase 실시간 DB에 연결되었습니다!');
+      }
+    }
+
+    function disconnectFirebaseLocal() {
+      localStorage.removeItem(FIREBASE_CONFIG_KEY);
+      if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey) {
+        showToast('코드에 기본 설정된 DB 연결은 유지됩니다.');
+        return;
+      }
+      stopFirestoreSync();
+      loadRoster();
+      loadCustomPastorPhotos();
+      loadBooks();
+      renderAll();
+      showToast('DB 연결이 해제되어 로컬 모드로 전환되었습니다.');
     }
 
     function loadRoster() {
@@ -956,12 +1288,17 @@
       saveRoster();
     }
 
-    function saveRoster() {
+    function saveRosterLocalOnly() {
       try {
         localStorage.setItem(ROSTER_KEY, JSON.stringify(PASTORS_ROSTER));
       } catch (e) {
         console.error('명단 저장 오류:', e);
       }
+    }
+
+    function saveRoster() {
+      saveRosterLocalOnly();
+      syncRosterToCloud();
     }
 
     function loadCustomPastorPhotos() {
@@ -973,12 +1310,16 @@
       }
     }
 
-    function saveCustomPastorPhotos() {
+    function saveCustomPastorPhotosLocalOnly() {
       try {
         localStorage.setItem(PASTOR_PHOTOS_KEY, JSON.stringify(customPastorPhotos));
       } catch (e) {
         showToast('사진 용량이 너무 커서 저장하지 못했습니다. 더 작은 이미지를 선택해 주세요.');
       }
+    }
+
+    function saveCustomPastorPhotos() {
+      saveCustomPastorPhotosLocalOnly();
     }
 
     function loadBooks() {
@@ -988,19 +1329,23 @@
           books = JSON.parse(raw);
         } else {
           books = [...INITIAL_BOOKS];
-          saveBooks();
+          saveBooksLocalOnly();
         }
       } catch (e) {
         books = [...INITIAL_BOOKS];
       }
     }
 
-    function saveBooks() {
+    function saveBooksLocalOnly() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
       } catch (e) {
         console.error('저장 오류:', e);
       }
+    }
+
+    function saveBooks() {
+      saveBooksLocalOnly();
     }
 
     function loadLikedIds() {
@@ -1133,6 +1478,9 @@
       }
 
       localStorage.setItem(MASTER_PIN_KEY, next);
+      if (firestoreDb) {
+        firestoreDb.collection('curation_2027_meta').doc('config').set({ masterPin: next }, { merge: true }).catch(() => {});
+      }
       closeMasterPinModal();
       showToast('마스터 암호가 성공적으로 변경되었습니다.');
     }
@@ -1264,8 +1612,12 @@
         const target = PASTORS_ROSTER.find(p => p.id === pastorId);
         PASTORS_ROSTER = PASTORS_ROSTER.filter(p => p.id !== pastorId);
         if (target) {
+          const removedBookIds = books
+            .filter(b => b.role === target.role && b.pastorName === target.name)
+            .map(b => b.id);
           books = books.filter(b => !(b.role === target.role && b.pastorName === target.name));
           saveBooks();
+          removedBookIds.forEach(id => deleteBookFromCloud(id));
         }
         pendingDeletePastorId = null;
         saveRoster();
@@ -1349,8 +1701,11 @@
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          customPastorPhotos[`${role}:${name}`] = canvas.toDataURL('image/jpeg', 0.88);
+          const photoKey = `${role}:${name}`;
+          const photoData = canvas.toDataURL('image/jpeg', 0.88);
+          customPastorPhotos[photoKey] = photoData;
           saveCustomPastorPhotos();
+          syncPhotoToCloud(photoKey, photoData);
           renderAll();
           showToast(`${name} 목사님의 프로필 사진이 등록되었습니다.`);
         };
@@ -1363,8 +1718,10 @@
     function removeCustomPastorPhoto() {
       const role = document.getElementById('inputRole').value;
       const name = document.getElementById('inputPastorName').value;
-      delete customPastorPhotos[`${role}:${name}`];
+      const photoKey = `${role}:${name}`;
+      delete customPastorPhotos[photoKey];
       saveCustomPastorPhotos();
+      deletePhotoFromCloud(photoKey);
       updatePastorPhotoPreview();
       renderAll();
       showToast(`${name} 목사님의 프로필 사진이 기본 아이콘으로 변경되었습니다.`);
@@ -1408,7 +1765,10 @@
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-            customPastorPhotos[`${matchedPastor.role}:${matchedPastor.name}`] = canvas.toDataURL('image/jpeg', 0.88);
+            const photoKey = `${matchedPastor.role}:${matchedPastor.name}`;
+            const photoData = canvas.toDataURL('image/jpeg', 0.88);
+            customPastorPhotos[photoKey] = photoData;
+            syncPhotoToCloud(photoKey, photoData);
             matchedCount++;
             processedCount++;
 
@@ -1471,6 +1831,7 @@
         return;
       }
 
+      let savedRecord = null;
       if (editingId) {
         const idx = books.findIndex(b => b.id === editingId);
         if (idx !== -1) {
@@ -1487,13 +1848,14 @@
             coverUrl,
             recommendation
           };
+          savedRecord = books[idx];
           showToast(`${pastorName} 목사님의 추천 도서가 수정되었습니다.`);
         }
       } else {
         // 동일 목회자 기존 등록 도서가 있는 경우 덮어쓰기 또는 추가
         const existingIdx = books.findIndex(b => b.role === role && b.pastorName === pastorName);
         const newRecord = {
-          id: 'book-' + Date.now(),
+          id: existingIdx !== -1 ? books[existingIdx].id : ('book-' + Date.now()),
           role,
           pastorName,
           department,
@@ -1516,9 +1878,11 @@
           books.unshift(newRecord);
           showToast(`${pastorName} 목사님의 추천 도서가 등록되었습니다!`);
         }
+        savedRecord = newRecord;
       }
 
       saveBooks();
+      if (savedRecord) syncBookToCloud(savedRecord);
       resetPastorInlineForm();
       renderAll();
     }
@@ -1571,6 +1935,7 @@
         books = books.filter(b => b.id !== bookId);
         pendingDeleteId = null;
         saveBooks();
+        deleteBookFromCloud(bookId);
         renderAll();
         showToast('선택하신 추천 도서가 삭제되었습니다.');
       } else {
@@ -1828,15 +2193,23 @@
       const book = books.find(b => b.id === bookId);
       if (!book) return;
 
+      let delta = 0;
       if (likedIds.has(bookId)) {
         likedIds.delete(bookId);
         book.likes = Math.max(0, (book.likes || 0) - 1);
+        delta = -1;
       } else {
         likedIds.add(bookId);
         book.likes = (book.likes || 0) + 1;
+        delta = 1;
       }
       saveLikedIds();
       saveBooks();
+      if (firestoreDb && typeof firebase !== 'undefined' && firebase.firestore) {
+        firestoreDb.collection('curation_2027_books').doc(bookId).update({
+          likes: firebase.firestore.FieldValue.increment(delta)
+        }).catch(() => {});
+      }
       renderMemberCards();
     }
 
@@ -1970,6 +2343,9 @@
             saveCustomPastorPhotos();
           }
           saveBooks();
+          if (firestoreDb) {
+            uploadAllLocalToCloud();
+          }
           populatePastorSelect(document.getElementById('inputRole').value);
           renderAll();
           showToast(`총 ${books.length}권의 추천 도서 데이터를 복원했습니다.`);
