@@ -149,7 +149,7 @@
           </div>
           <h2 class="font-serif-kr text-2xl sm:text-4xl font-bold text-navy leading-snug mb-4 break-keep">
             내일교회 목회자들이 성도님께 권하는<br class="hidden sm:inline" />
-            <span class="text-gold">2027 신년 추천 도서</span>
+            <span id="heroVersionLabel" class="text-gold">2027 신년 추천 도서</span>
           </h2>
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6 break-keep">
             새해를 맞이하여 담임목사님과 부목사님들께서 기도로 선정한 추천 도서와 짧은 권면의 글을 나눕니다.
@@ -174,6 +174,12 @@
               <i class="fa-regular fa-copy text-gold"></i>
               <span>주보·카톡 공유용 목록 복사</span>
             </button>
+          </div>
+
+          <!-- 큐레이션 버전(회차) 선택 바 -->
+          <div id="memberVersionBar" class="hidden mt-5 pt-4 border-t border-sand/70 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-navy mr-1"><i class="fa-solid fa-layer-group text-gold mr-1"></i>큐레이션 버전:</span>
+            <div id="memberVersionPills" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
         </div>
       </div>
@@ -373,6 +379,16 @@
             <p class="text-xs font-bold text-navy mb-1">안내메세지</p>
             <p id="adminNoticeText" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words"></p>
           </div>
+        </div>
+
+        <!-- 등록·관리 버전 선택 바 -->
+        <div class="bg-white rounded-3xl border border-sand p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-gold"></i>
+            <span class="text-xs sm:text-sm font-bold text-navy">작업 중인 큐레이션 버전</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">(버전 추가·삭제는 우측 상단 ⚙️ 설정에서 가능)</span>
+          </div>
+          <div id="pastorVersionPills" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- 등록된 도서 관리 목록 (수정 / 삭제) -->
@@ -735,7 +751,37 @@
         </form>
       </div>
 
-      <!-- 2) DB 및 데이터 백업 관리 -->
+      <!-- 2) 북큐레이션 버전(회차) 관리 -->
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-layer-group text-gold"></i>
+          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">북큐레이션 버전(회차) 관리</h3>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">연도·신년·전반기·하반기 등 버전별로 추천 도서를 구분해 등록하고 교인 화면에서 선택해 볼 수 있습니다.</p>
+
+        <form onsubmit="handleAddVersion(event)" class="flex flex-col sm:flex-row gap-2.5 mb-5">
+          <input
+            id="settingsVersionInput"
+            type="text"
+            required
+            maxlength="30"
+            placeholder="예: 2027 전반기, 2027 하반기, 2028 신년"
+            class="flex-1 px-4 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+          />
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition shrink-0"
+          >
+            <i class="fa-solid fa-plus mr-1 text-gold-light"></i>버전 추가
+          </button>
+        </form>
+
+        <div id="settingsVersionList" class="space-y-2.5">
+          <!-- JS로 버전 목록 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 3) DB 및 데이터 백업 관리 -->
       <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
         <div class="flex items-center gap-2 mb-2">
           <i class="fa-solid fa-database text-gold"></i>
@@ -999,6 +1045,8 @@
     const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
     const REGISTER_PIN_KEY = 'naeil_vision_lib_register_pin_2027';
     const NOTICE_KEY = 'naeil_vision_lib_notice_2027';
+    const VERSIONS_KEY = 'naeil_vision_lib_versions_2027';
+    const DEFAULT_VERSION_KEY = 'naeil_vision_lib_default_version_2027';
     const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
     const ROSTER_KEY = 'naeil_vision_lib_roster_2027';
     const FIREBASE_CONFIG_KEY = 'naeil_vision_lib_firebase_config_2027';
@@ -1030,11 +1078,19 @@
       { id: 'p-koo-jh', role: '부목사', name: '구자훈', titleLabel: '구자훈 부목사', department: '온유3교구 / 중등부 / 사역위원회(러브영남)', photoUrl: '' }
     ];
 
+    const DEFAULT_VERSIONS = [
+      { id: '2027-newyear', label: '2027 신년' }
+    ];
+
     const INITIAL_BOOKS = [];
 
     // 전역 상태 변수
     let PASTORS_ROSTER = [];
     let books = [];
+    let curationVersions = [];
+    let defaultVersionId = '2027-newyear';
+    let currentVersionId = '2027-newyear';
+    let pendingDeleteVersionId = null;
     let likedIds = new Set();
     let customPastorPhotos = {};
     let currentRoleFilter = 'ALL';
@@ -1143,6 +1199,7 @@
     // =========================================================
     function initApp() {
       loadRoster();
+      loadVersions();
       loadCustomPastorPhotos();
       loadBooks();
       loadLikedIds();
@@ -1282,7 +1339,7 @@
         console.error('Firestore 사진 동기화 오류:', err);
       });
 
-      // 4) 마스터 암호, 도서등록/관리 암호 및 안내메세지 동기화
+      // 4) 마스터 암호, 도서등록/관리 암호, 안내메세지 및 버전 동기화
       const unsubConfig = firestoreDb.collection('curation_2027_meta').doc('config').onSnapshot(doc => {
         if (doc.exists) {
           const data = doc.data() || {};
@@ -1296,6 +1353,18 @@
             adminNotice = data.noticeMessage;
             localStorage.setItem(NOTICE_KEY, adminNotice);
             renderAdminNotice();
+          }
+          if (Array.isArray(data.versions) && data.versions.length > 0) {
+            curationVersions = data.versions;
+            localStorage.setItem(VERSIONS_KEY, JSON.stringify(curationVersions));
+            if (data.defaultVersionId && curationVersions.some(v => v.id === data.defaultVersionId)) {
+              defaultVersionId = data.defaultVersionId;
+              localStorage.setItem(DEFAULT_VERSION_KEY, defaultVersionId);
+            }
+            if (!curationVersions.some(v => v.id === currentVersionId)) {
+              currentVersionId = defaultVersionId;
+            }
+            renderAll();
           }
         }
       }, () => {});
@@ -1369,7 +1438,9 @@
         await firestoreDb.collection('curation_2027_meta').doc('config').set({
           masterPin: getMasterPin(),
           registerPin: getRegisterPin(),
-          noticeMessage: adminNotice
+          noticeMessage: adminNotice,
+          versions: curationVersions,
+          defaultVersionId
         }, { merge: true });
         showToast(`현재 데이터(도서 ${books.length}권, 명단 ${PASTORS_ROSTER.length}명)를 DB에 업로드했습니다!`);
       } catch (e) {
@@ -1538,6 +1609,224 @@
     // =========================================================
     // 4. 페이지 전환 및 인증 로직 (등록암호 고정 / 마스터 암호 변경)
     // =========================================================
+    function loadVersions() {
+      try {
+        const raw = localStorage.getItem(VERSIONS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            curationVersions = parsed;
+          }
+        }
+      } catch (e) {}
+      if (!curationVersions || curationVersions.length === 0) {
+        curationVersions = DEFAULT_VERSIONS.map(v => ({ ...v }));
+      }
+      const savedDefault = localStorage.getItem(DEFAULT_VERSION_KEY);
+      defaultVersionId = (savedDefault && curationVersions.some(v => v.id === savedDefault))
+        ? savedDefault
+        : curationVersions[0].id;
+      currentVersionId = defaultVersionId;
+    }
+
+    function saveVersions() {
+      try {
+        localStorage.setItem(VERSIONS_KEY, JSON.stringify(curationVersions));
+        localStorage.setItem(DEFAULT_VERSION_KEY, defaultVersionId);
+      } catch (e) {}
+      if (firestoreDb) {
+        firestoreDb.collection('curation_2027_meta').doc('config').set({
+          versions: curationVersions,
+          defaultVersionId
+        }, { merge: true }).catch(() => {});
+      }
+    }
+
+    function getCurrentVersionLabel() {
+      const found = curationVersions.find(v => v.id === currentVersionId);
+      return found ? found.label : (curationVersions[0]?.label || '2027 신년');
+    }
+
+    function getBookVersionId(book) {
+      if (book && book.versionId && curationVersions.some(v => v.id === book.versionId)) {
+        return book.versionId;
+      }
+      return curationVersions[0]?.id || '2027-newyear';
+    }
+
+    function getVersionBooks(versionId = currentVersionId) {
+      return books.filter(b => getBookVersionId(b) === versionId);
+    }
+
+    function setCurrentVersion(versionId) {
+      if (!curationVersions.some(v => v.id === versionId)) return;
+      currentVersionId = versionId;
+      renderAll();
+      if (document.getElementById('inputRole') && document.getElementById('inputPastorName')) {
+        handlePastorNameChange();
+      }
+    }
+
+    function renderVersionSelectors() {
+      const heroLabel = document.getElementById('heroVersionLabel');
+      if (heroLabel) {
+        heroLabel.textContent = `${getCurrentVersionLabel()} 추천 도서`;
+      }
+
+      const memberBar = document.getElementById('memberVersionBar');
+      const memberPills = document.getElementById('memberVersionPills');
+      if (memberBar && memberPills) {
+        if (curationVersions.length > 1) {
+          memberBar.classList.remove('hidden');
+        } else {
+          memberBar.classList.add('hidden');
+        }
+        memberPills.innerHTML = curationVersions.map(v => {
+          const active = v.id === currentVersionId;
+          return `
+            <button
+              type="button"
+              onclick="setCurrentVersion('${escapeHTML(v.id)}')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                active
+                  ? 'bg-navy text-white shadow-2xs'
+                  : 'bg-white border border-sand text-slate-600 hover:text-navy hover:border-gold'
+              }"
+            >${escapeHTML(v.label)}</button>
+          `;
+        }).join('');
+      }
+
+      const pastorPills = document.getElementById('pastorVersionPills');
+      if (pastorPills) {
+        pastorPills.innerHTML = curationVersions.map(v => {
+          const active = v.id === currentVersionId;
+          const count = getVersionBooks(v.id).length;
+          return `
+            <button
+              type="button"
+              onclick="setCurrentVersion('${escapeHTML(v.id)}')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                active
+                  ? 'bg-navy text-white shadow-2xs'
+                  : 'bg-ivory border border-sand text-slate-600 hover:text-navy hover:border-gold'
+              }"
+            >${escapeHTML(v.label)} (${count}권)</button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderSettingsVersionList() {
+      const container = document.getElementById('settingsVersionList');
+      if (!container) return;
+
+      container.innerHTML = curationVersions.map(v => {
+        const isDefault = v.id === defaultVersionId;
+        const count = getVersionBooks(v.id).length;
+        const isConfirming = pendingDeleteVersionId === v.id;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-ivory/70 border border-sand">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-navy">${escapeHTML(v.label)}</span>
+              <span class="text-xs text-slate-500">(${count}권 등록)</span>
+              ${isDefault ? '<span class="px-2 py-0.5 rounded-full bg-sage/15 text-sage text-[11px] font-bold">기본 노출</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${!isDefault ? `
+                <button
+                  type="button"
+                  onclick="setDefaultVersion('${escapeHTML(v.id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy hover:border-gold transition"
+                >기본으로 설정</button>
+              ` : ''}
+              ${curationVersions.length > 1 ? `
+                <button
+                  type="button"
+                  onclick="requestDeleteVersion('${escapeHTML(v.id)}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    isConfirming
+                      ? 'bg-red-600 text-white'
+                      : 'bg-white border border-sand text-red-600 hover:bg-red-50'
+                  }"
+                >${isConfirming ? '삭제 확정' : '삭제'}</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddVersion(e) {
+      e.preventDefault();
+      const input = document.getElementById('settingsVersionInput');
+      const label = (input?.value || '').trim();
+      if (!label) return;
+
+      if (curationVersions.some(v => v.label === label)) {
+        showToast('이미 동일한 이름의 버전이 있습니다.');
+        return;
+      }
+
+      const newVer = {
+        id: 'ver-' + Date.now(),
+        label
+      };
+      curationVersions.push(newVer);
+      currentVersionId = newVer.id;
+      saveVersions();
+      if (input) input.value = '';
+      renderAll();
+      showToast(`'${label}' 버전이 추가되었습니다.`);
+    }
+
+    function setDefaultVersion(versionId) {
+      if (!curationVersions.some(v => v.id === versionId)) return;
+      defaultVersionId = versionId;
+      currentVersionId = versionId;
+      saveVersions();
+      renderAll();
+      showToast(`'${getCurrentVersionLabel()}' 버전이 기본 노출 버전으로 설정되었습니다.`);
+    }
+
+    function requestDeleteVersion(versionId) {
+      if (curationVersions.length <= 1) {
+        showToast('최소 1개의 버전은 유지해야 합니다.');
+        return;
+      }
+      if (pendingDeleteVersionId === versionId) {
+        const target = curationVersions.find(v => v.id === versionId);
+        const removedBookIds = books
+          .filter(b => getBookVersionId(b) === versionId)
+          .map(b => b.id);
+        books = books.filter(b => getBookVersionId(b) !== versionId);
+        saveBooks();
+        removedBookIds.forEach(id => deleteBookFromCloud(id));
+
+        curationVersions = curationVersions.filter(v => v.id !== versionId);
+        if (defaultVersionId === versionId) {
+          defaultVersionId = curationVersions[0].id;
+        }
+        if (currentVersionId === versionId) {
+          currentVersionId = defaultVersionId;
+        }
+        pendingDeleteVersionId = null;
+        saveVersions();
+        renderAll();
+        showToast(target ? `'${target.label}' 버전이 삭제되었습니다.` : '버전이 삭제되었습니다.');
+      } else {
+        pendingDeleteVersionId = versionId;
+        renderSettingsVersionList();
+        showToast('해당 버전의 도서도 함께 삭제됩니다. [삭제 확정]을 한 번 더 눌러주세요.');
+        setTimeout(() => {
+          if (pendingDeleteVersionId === versionId) {
+            pendingDeleteVersionId = null;
+            renderSettingsVersionList();
+          }
+        }, 4000);
+      }
+    }
+
     function loadAdminNotice() {
       adminNotice = localStorage.getItem(NOTICE_KEY) || '';
       renderAdminNotice();
@@ -1585,6 +1874,7 @@
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
         const noticeInput = document.getElementById('settingsNoticeInput');
         if (noticeInput) noticeInput.value = adminNotice;
+        renderSettingsVersionList();
         document.getElementById('newMasterPinInput').value = '';
         document.getElementById('confirmMasterPinInput').value = '';
         document.getElementById('masterPinError').classList.add('hidden');
@@ -1769,12 +2059,14 @@
     // 5. 교인 열람 화면 렌더링
     // =========================================================
     function renderAll() {
+      renderVersionSelectors();
       updateRoleCounts();
       renderRosterChips();
       renderMemberCards();
       renderPastorPhotoStatusGrid();
       renderPastorManageList();
       renderPastorRosterManageList();
+      renderSettingsVersionList();
     }
 
     function updateRoleCounts() {
@@ -2118,6 +2410,7 @@
         if (idx !== -1) {
           books[idx] = {
             ...books[idx],
+            versionId: getBookVersionId(books[idx]),
             role,
             pastorName,
             department,
@@ -2133,10 +2426,11 @@
           showToast(`${pastorName} 목사님의 추천 도서가 수정되었습니다.`);
         }
       } else {
-        // 동일 목회자 기존 등록 도서가 있는 경우 덮어쓰기 또는 추가
-        const existingIdx = books.findIndex(b => b.role === role && b.pastorName === pastorName);
+        // 동일 목회자·동일 버전 기존 등록 도서가 있는 경우 덮어쓰기 또는 추가
+        const existingIdx = books.findIndex(b => getBookVersionId(b) === currentVersionId && b.role === role && b.pastorName === pastorName);
         const newRecord = {
           id: existingIdx !== -1 ? books[existingIdx].id : ('book-' + Date.now()),
+          versionId: currentVersionId,
           role,
           pastorName,
           department,
@@ -2257,14 +2551,15 @@
     function renderPastorManageList() {
       const container = document.getElementById('pastorManageList');
       const countEl = document.getElementById('adminBookCount');
-      countEl.textContent = `총 ${books.length}권`;
+      const versionBooks = getVersionBooks();
+      countEl.textContent = `${getCurrentVersionLabel()} · 총 ${versionBooks.length}권`;
 
-      if (books.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">아직 등록된 추천 도서가 없습니다.</p>`;
+      if (versionBooks.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">이 버전에 아직 등록된 추천 도서가 없습니다.</p>`;
         return;
       }
 
-      container.innerHTML = books.map(book => {
+      container.innerHTML = versionBooks.map(book => {
         const isConfirming = pendingDeleteId === book.id;
         const metaLine = [book.author, book.publisher, book.recommendation].filter(Boolean).map(escapeHTML).join(' · ');
         return `
@@ -2308,7 +2603,8 @@
       const badge = document.getElementById('participationBadge');
       if (!container || !badge) return;
 
-      const registeredSet = new Set(books.map(b => `${b.role}:${b.pastorName}`));
+      const versionBooks = getVersionBooks();
+      const registeredSet = new Set(versionBooks.map(b => `${b.role}:${b.pastorName}`));
       const registeredCount = PASTORS_ROSTER.filter(p => registeredSet.has(`${p.role}:${p.name}`)).length;
       badge.textContent = `총 ${PASTORS_ROSTER.length}명 중 ${registeredCount}명 등록 완료`;
 
@@ -2360,7 +2656,7 @@
       const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
       const bookMap = new Map();
-      books.forEach(b => {
+      getVersionBooks().forEach(b => {
         bookMap.set(`${b.role}:${b.pastorName}`, b);
       });
 
@@ -2518,7 +2814,8 @@
     }
 
     function copyBulletinSummary() {
-      if (books.length === 0) {
+      const versionBooks = getVersionBooks();
+      if (versionBooks.length === 0) {
         showToast('복사할 추천 도서가 아직 없습니다.');
         return;
       }
@@ -2528,14 +2825,14 @@
         : 'https://designkko.github.io/2027-book-curation/';
 
       const lines = [
-        '📖 [2027 내일교회 목회자 신년 추천 도서]',
+        `📖 [${getCurrentVersionLabel()} 내일교회 목회자 추천 도서]`,
         `큐레이션 홈페이지: ${pageUrl}`,
         '도서관 소장검색: http://lib.naeil.kr (내일비전센터 4층)',
         ''
       ];
 
       PASTORS_ROSTER.forEach(p => {
-        const b = books.find(item => item.role === p.role && item.pastorName === p.name);
+        const b = versionBooks.find(item => item.role === p.role && item.pastorName === p.name);
         if (!b) return;
         const meta = [b.author, b.publisher, b.callNumber ? `청구기호 ${b.callNumber}` : ''].filter(Boolean).join(' · ');
         lines.push(`■ ${b.pastorName} ${b.role}`);
@@ -2598,7 +2895,7 @@
       if (deptInput) {
         deptInput.value = pastor ? (pastor.department || '') : '';
       }
-      const existingBook = books.find(b => b.role === role && b.pastorName === name);
+      const existingBook = books.find(b => getBookVersionId(b) === currentVersionId && b.role === role && b.pastorName === name);
       applyBookToForm(existingBook || null);
       updatePastorPhotoPreview();
     }
@@ -2609,8 +2906,10 @@
 
     function exportBackupJson() {
       const payload = {
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
+        versions: curationVersions,
+        defaultVersionId,
         roster: PASTORS_ROSTER,
         books,
         customPastorPhotos
@@ -2638,6 +2937,12 @@
           if (!data || !Array.isArray(data.books)) {
             showToast('올바른 백업 JSON 파일이 아닙니다.');
             return;
+          }
+          if (Array.isArray(data.versions) && data.versions.length > 0) {
+            curationVersions = data.versions;
+            if (data.defaultVersionId) defaultVersionId = data.defaultVersionId;
+            currentVersionId = defaultVersionId;
+            saveVersions();
           }
           if (Array.isArray(data.roster)) {
             PASTORS_ROSTER = data.roster;
