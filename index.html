@@ -252,7 +252,7 @@
           <i class="fa-solid fa-lock text-2xl"></i>
         </div>
         <span class="text-xs font-bold tracking-wider text-gold uppercase">PASTOR WORKSPACE</span>
-        <h2 class="font-serif-kr text-2xl font-bold text-navy mt-1 mb-2">목회자 도서 등록 인증</h2>
+        <h2 class="font-serif-kr text-2xl font-bold text-navy mt-1 mb-2">도서 등록 인증</h2>
         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed break-keep">
           내일교회 담임목사님과 부목사님 전용 공간입니다.<br />
           안내받으신 <strong>등록암호</strong> 또는 <strong>마스터 암호</strong>를 입력해 주세요.
@@ -338,7 +338,7 @@
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-layer-group text-gold"></i>
             <span class="text-xs sm:text-sm font-bold text-navy">작업 중인 큐레이션 버전</span>
-            <span class="text-[11px] text-slate-500 hidden sm:inline">(버전별 도서·목회자 명단 독립 관리)</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">(버전별 도서·명단 독립 관리)</span>
           </div>
           <select
             id="pastorVersionSelect"
@@ -591,9 +591,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-sand">
             <div>
               <h3 class="font-serif-kr text-lg font-bold text-navy">
-                <i class="fa-solid fa-user-gear text-gold mr-2"></i>목회자 명단 관리 (추가 · 삭제)
+                <i class="fa-solid fa-user-gear text-gold mr-2"></i>명단 관리 (추가 · 삭제)
               </h3>
-              <p class="text-xs text-slate-500 mt-0.5">새로 부임하신 목회자를 추가하거나 명단에서 삭제할 수 있습니다.</p>
+              <p class="text-xs text-slate-500 mt-0.5">명단에 인원을 추가하거나 삭제할 수 있습니다.</p>
             </div>
             <span id="adminRosterCount" class="text-xs font-bold text-slate-500">총 14명</span>
           </div>
@@ -2472,7 +2472,7 @@
       if (isPastorAuthenticated) {
         gate.classList.add('hidden');
         workspace.classList.remove('hidden');
-        badge.textContent = authPermissionType === 'master' ? '마스터 관리자 인증됨' : '목회자 등록암호 인증됨';
+        badge.textContent = authPermissionType === 'master' ? '마스터 관리자 인증됨' : '등록암호 인증됨';
         renderPastorPhotoStatusGrid();
         renderPastorManageList();
       } else {
@@ -2513,7 +2513,7 @@
       authPermissionType = '';
       resetPastorInlineForm();
       updatePastorPageAuthUI();
-      showToast('목회자 등록 페이지가 잠금 처리되었습니다.');
+      showToast('도서등록/관리 페이지가 잠금 처리되었습니다.');
     }
 
     function openMasterPinModal() {
