@@ -615,14 +615,7 @@
             </label>
           </div>
 
-          <!-- 목회자 사진 등록 현황 및 개별 업로드 그리드 -->
-          <div class="pt-3 border-t border-gold/25">
-            <p class="text-[11px] font-bold text-navy mb-2.5">목회자별 사진 현황 (클릭하여 개별 사진 등록/변경)</p>
-            <div id="pastorPhotoStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
-              <!-- JS로 프로필 아바타 및 업로드 트리거 렌더링 -->
-            </div>
-            <input type="file" id="singlePastorPhotoInput" accept="image/*" onchange="handleSingleGridPhotoUpload(event)" class="hidden" />
-          </div>
+          <input type="file" id="singlePastorPhotoInput" accept="image/*" onchange="handleSingleGridPhotoUpload(event)" class="hidden" />
         </div>
 
         <!-- 목회자 명단 관리 (추가 / 삭제) -->
@@ -2108,6 +2101,7 @@
 
       container.innerHTML = manageableRoster.map(p => {
         const isConfirming = pendingDeletePastorId === p.id;
+        const hasPhoto = Boolean(customPastorPhotos[`${p.role}:${p.name}`] || p.photoUrl);
         return `
           <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-ivory/70 border border-sand">
             <div class="flex items-center gap-3 min-w-0">
@@ -2122,17 +2116,26 @@
                 <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHTML(p.department || '담당 사역 미입력')}</p>
               </div>
             </div>
-            <button
-              type="button"
-              onclick="requestDeletePastor('${escapeHTML(p.id)}')"
-              class="px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
-                isConfirming
-                  ? 'bg-red-600 text-white'
-                  : 'bg-white border border-sand text-red-600 hover:bg-red-50'
-              }"
-            >
-              <i class="fa-solid fa-user-minus mr-1"></i>${isConfirming ? '삭제 확정' : '삭제'}
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="triggerGridSinglePhoto('${escapeHTML(p.role)}', '${escapeHTML(p.name)}')"
+                class="px-2.5 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy hover:border-gold transition"
+              >
+                <i class="fa-solid ${hasPhoto ? 'fa-camera-rotate text-gold' : 'fa-camera text-sage'} mr-1"></i>${hasPhoto ? '사진변경' : '사진추가'}
+              </button>
+              <button
+                type="button"
+                onclick="requestDeletePastor('${escapeHTML(p.id)}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  isConfirming
+                    ? 'bg-red-600 text-white'
+                    : 'bg-white border border-sand text-red-600 hover:bg-red-50'
+                }"
+              >
+                <i class="fa-solid fa-user-minus mr-1"></i>${isConfirming ? '삭제 확정' : '삭제'}
+              </button>
+            </div>
           </div>
         `;
       }).join('');
