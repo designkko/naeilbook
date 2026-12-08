@@ -149,19 +149,8 @@
   <main id="memberPageView" class="flex-1">
     <!-- 히어로 배너 섹션 -->
     <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-10 sm:py-14">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <!-- 메인 상단 배너 이미지 -->
-        <div id="heroTopImageBox" class="hidden mb-6">
-          <img id="heroTopImage" src="" alt="메인 상단 배너 이미지" class="h-[250px] w-auto max-w-full object-contain object-left block" />
-        </div>
-        <!-- 기본 배너: 추천 도서 자동 슬라이드 -->
-        <div
-          id="heroAutoSpotlight"
-          onmouseenter="pauseSpotlightTimer()"
-          onmouseleave="startSpotlightTimer()"
-          class="hidden mb-6 bg-white/90 rounded-3xl border border-sand p-5 sm:p-6 shadow-sm"
-        ></div>
-        <div class="max-w-3xl">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div class="flex-1 min-w-0 max-w-2xl">
           <h2 class="font-serif-kr font-bold text-navy leading-snug mb-4 break-keep">
             <span id="heroTitlePrefix" class="block text-lg sm:text-2xl font-semibold">내일교회 목회자들이 성도님께 권하는</span>
             <span id="heroVersionLabel" class="block text-3xl sm:text-5xl font-extrabold text-gold mt-1">2027 신년 추천 도서</span>
@@ -188,6 +177,21 @@
               <span>주보·카톡 공유용 목록 복사</span>
             </button>
           </div>
+        </div>
+
+        <!-- 우측 배너 영역 (직접 이미지 또는 기본 자동 슬라이드) -->
+        <div id="heroRightBannerWrap" class="hidden w-full lg:w-[540px] xl:w-[580px] shrink-0">
+          <!-- 메인 상단 배너 이미지 -->
+          <div id="heroTopImageBox" class="hidden">
+            <img id="heroTopImage" src="" alt="메인 상단 배너 이미지" class="h-[250px] w-auto max-w-full object-contain object-left block" />
+          </div>
+          <!-- 기본 배너: 추천 도서 자동 슬라이드 -->
+          <div
+            id="heroAutoSpotlight"
+            onmouseenter="pauseSpotlightTimer()"
+            onmouseleave="startSpotlightTimer()"
+            class="hidden bg-white/90 rounded-3xl border border-sand p-5 sm:p-6 shadow-sm"
+          ></div>
         </div>
       </div>
     </section>
@@ -2423,10 +2427,12 @@
 
     function renderAutoSpotlight() {
       const container = document.getElementById('heroAutoSpotlight');
+      const wrap = document.getElementById('heroRightBannerWrap');
       if (!container) return;
 
       if (heroBannerMode !== 'auto') {
         container.classList.add('hidden');
+        if (wrap && heroBannerMode !== 'image') wrap.classList.add('hidden');
         pauseSpotlightTimer();
         return;
       }
@@ -2434,9 +2440,11 @@
       const ordered = getOrderedSpotlightBooks();
       if (ordered.length === 0) {
         container.classList.add('hidden');
+        if (wrap) wrap.classList.add('hidden');
         pauseSpotlightTimer();
         return;
       }
+      if (wrap) wrap.classList.remove('hidden');
 
       if (spotlightIndex >= ordered.length) spotlightIndex = 0;
       const current = ordered[spotlightIndex];
@@ -2544,13 +2552,16 @@
       if (autoInfo) autoInfo.classList.toggle('hidden', heroBannerMode !== 'auto');
       if (imagePanel) imagePanel.classList.toggle('hidden', heroBannerMode !== 'image');
 
+      const wrap = document.getElementById('heroRightBannerWrap');
       if (box && img) {
         if (heroBannerMode === 'image' && heroBannerImage) {
           img.src = heroBannerImage;
           box.classList.remove('hidden');
+          if (wrap) wrap.classList.remove('hidden');
         } else {
           img.src = '';
           box.classList.add('hidden');
+          if (wrap && heroBannerMode !== 'auto') wrap.classList.add('hidden');
         }
       }
       if (prevBox && prevImg) {
