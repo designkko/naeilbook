@@ -15,6 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     tailwind.config = {
@@ -266,30 +267,39 @@
         <h2 class="font-serif-kr text-2xl font-bold text-navy mt-1 mb-2">도서 등록 인증</h2>
         <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed break-keep">
           내일교회 담임목사님과 부목사님 전용 공간입니다.<br />
-          안내받으신 <strong>등록암호</strong> 또는 <strong>마스터 암호</strong>를 입력해 주세요.
+          Firebase에 등록된 <strong>이메일과 비밀번호</strong>로 로그인해 주세요.
         </p>
 
         <form onsubmit="handlePastorAuthSubmit(event)" class="space-y-4 text-left">
           <div>
-            <label class="block text-xs font-bold text-navy mb-1.5">암호 입력</label>
+            <label class="block text-xs font-bold text-navy mb-1.5">이메일</label>
             <input
-              id="pastorPinInput"
-              type="password"
-              inputmode="numeric"
-              maxlength="12"
+              id="pastorAuthEmailInput"
+              type="email"
               required
-              placeholder="등록암호 입력"
-              class="w-full px-4 py-3 rounded-2xl border border-sand bg-ivory/60 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-navy"
+              autocomplete="username"
+              placeholder="admin@naeil.kr"
+              class="w-full px-4 py-3 rounded-2xl border border-sand bg-ivory/60 text-sm focus:outline-none focus:border-navy"
             />
-            <p id="pastorAuthError" class="hidden text-xs text-red-600 font-semibold mt-1.5 text-center">
-              암호가 일치하지 않습니다. 다시 확인해 주세요.
-            </p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1.5">비밀번호</label>
+            <input
+              id="pastorAuthPasswordInput"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="비밀번호 입력"
+              class="w-full px-4 py-3 rounded-2xl border border-sand bg-ivory/60 text-sm focus:outline-none focus:border-navy"
+            />
+            <p id="pastorAuthError" class="hidden text-xs text-red-600 font-semibold mt-2 text-center"></p>
           </div>
           <button
+            id="pastorAuthSubmitBtn"
             type="submit"
             class="w-full py-3.5 rounded-2xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition shadow-sm"
           >
-            인증하고 등록 페이지 열기
+            로그인하고 등록 페이지 열기
           </button>
         </form>
 
@@ -914,97 +924,57 @@
         </div>
       </div>
 
-      <!-- 5) 마스터 암호 및 도서등록/관리 암호 변경 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- 마스터 암호 변경 -->
-        <div class="bg-white rounded-3xl border border-sand p-6 shadow-sm">
-          <div class="flex items-center gap-2 mb-3">
-            <i class="fa-solid fa-key text-gold"></i>
-            <h3 class="font-serif-kr text-base font-bold text-navy">마스터 암호 변경</h3>
+      <!-- 5) 계정 비밀번호 변경 & 보안 안내 -->
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-gold"></i>
+            <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">계정 비밀번호 변경 (Firebase Auth)</h3>
           </div>
-          <p class="text-xs text-slate-500 mb-4 leading-relaxed">
-            설정 페이지 및 도서등록/관리 전체 권한 암호입니다.
-          </p>
-          <form onsubmit="handleChangeMasterPin(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 (4~12자리)</label>
-              <input
-                id="newMasterPinInput"
-                type="password"
-                inputmode="numeric"
-                minlength="4"
-                maxlength="12"
-                required
-                placeholder="새 마스터 암호 입력"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy mb-1">새 마스터 암호 확인</label>
-              <input
-                id="confirmMasterPinInput"
-                type="password"
-                inputmode="numeric"
-                minlength="4"
-                maxlength="12"
-                required
-                placeholder="새 마스터 암호 다시 입력"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
-              />
-            </div>
-            <p id="masterPinError" class="hidden text-xs text-red-600 font-semibold"></p>
-            <div class="flex justify-end pt-1">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition">
-                마스터 암호 변경
-              </button>
-            </div>
-          </form>
+          <span id="settingsAuthEmailBadge" class="text-xs font-bold text-sage bg-sage/10 px-3 py-1 rounded-full"></span>
         </div>
-
-        <!-- 도서등록/관리 암호 변경 -->
-        <div class="bg-white rounded-3xl border border-sand p-6 shadow-sm">
-          <div class="flex items-center gap-2 mb-3">
-            <i class="fa-solid fa-lock text-sage"></i>
-            <h3 class="font-serif-kr text-base font-bold text-navy">도서등록/관리 암호 변경</h3>
+        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+          모든 인증과 비밀번호 검증은 <strong>Firebase Authentication 서버</strong>에서 안전하게 처리됩니다. (6자리 이상 입력)
+        </p>
+        <form onsubmit="handleChangeAuthPassword(event)" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">새 비밀번호 (6자리 이상)</label>
+              <input
+                id="newAuthPasswordInput"
+                type="password"
+                minlength="6"
+                required
+                placeholder="새 비밀번호 입력"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1">새 비밀번호 확인</label>
+              <input
+                id="confirmAuthPasswordInput"
+                type="password"
+                minlength="6"
+                required
+                placeholder="새 비밀번호 다시 입력"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+              />
+            </div>
           </div>
-          <p class="text-xs text-slate-500 mb-4 leading-relaxed">
-            <strong>도서등록/관리</strong> 화면 입장용 암호입니다. 마스터 암호와 다르게 설정하세요.
-          </p>
-          <form onsubmit="handleChangeRegisterPin(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-bold text-navy mb-1">새 도서등록/관리 암호 (4~12자리)</label>
-              <input
-                id="newRegisterPinInput"
-                type="password"
-                inputmode="numeric"
-                minlength="4"
-                maxlength="12"
-                required
-                placeholder="새 도서등록/관리 암호 입력"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy mb-1">새 도서등록/관리 암호 확인</label>
-              <input
-                id="confirmRegisterPinInput"
-                type="password"
-                inputmode="numeric"
-                minlength="4"
-                maxlength="12"
-                required
-                placeholder="새 도서등록/관리 암호 다시 입력"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
-              />
-            </div>
-            <p id="registerPinError" class="hidden text-xs text-red-600 font-semibold"></p>
-            <div class="flex justify-end pt-1">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage text-white text-xs font-bold hover:opacity-90 transition">
-                도서등록/관리 암호 변경
-              </button>
-            </div>
-          </form>
-        </div>
+          <p id="authPasswordError" class="hidden text-xs text-red-600 font-semibold"></p>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <button
+              type="button"
+              onclick="lockPastorWorkspace()"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition"
+            >
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>로그아웃
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition">
+              비밀번호 변경
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </main>
@@ -1022,18 +992,29 @@
       </div>
 
       <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        설정된 마스터 암호를 입력하면 <strong>암호 변경 및 안내메세지 설정 페이지</strong>로 이동합니다.
+        Firebase에 등록된 <strong>이메일과 비밀번호</strong>로 로그인하면 설정 페이지로 이동합니다.
       </p>
 
       <form onsubmit="handleVerifySettingsPin(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-navy mb-1">설정된 마스터 암호</label>
+          <label class="block text-xs font-bold text-navy mb-1">이메일</label>
+          <input
+            id="verifySettingsEmailInput"
+            type="email"
+            required
+            autocomplete="username"
+            placeholder="admin@naeil.kr"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">비밀번호</label>
           <input
             id="verifySettingsPinInput"
             type="password"
-            inputmode="numeric"
             required
-            placeholder="마스터 암호 입력"
+            autocomplete="current-password"
+            placeholder="비밀번호 입력"
             class="w-full px-3.5 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
           />
         </div>
@@ -1042,8 +1023,8 @@
           <button type="button" onclick="closeMasterPinModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600">
             취소
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
-            설정 페이지로 이동
+          <button id="verifySettingsSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+            로그인 후 이동
           </button>
         </div>
       </form>
@@ -1143,8 +1124,6 @@
     // =========================================================
     const STORAGE_KEY = 'naeil_vision_lib_curation_2027_v2';
     const LIKED_KEY = 'naeil_vision_lib_liked_2027_v2';
-    const MASTER_PIN_KEY = 'naeil_vision_lib_master_pin_2027';
-    const REGISTER_PIN_KEY = 'naeil_vision_lib_register_pin_2027';
     const NOTICE_KEY = 'naeil_vision_lib_notice_2027';
     const HERO_BANNER_KEY = 'naeil_vision_lib_hero_banner_2027';
     const HERO_BANNER_MODE_KEY = 'naeil_vision_lib_hero_banner_mode_2027';
@@ -1228,6 +1207,9 @@
     let pendingDeletePastorId = null;
     let targetSinglePhotoPastor = null;
     let firestoreDb = null;
+    let firebaseAuth = null;
+    let currentAuthUser = null;
+    let firebaseAuthUnsubscribe = null;
     let isFirebaseConnected = false;
     let firestoreUnsubscribers = [];
 
@@ -1392,7 +1374,13 @@
         try { if (typeof unsub === 'function') unsub(); } catch (e) {}
       });
       firestoreUnsubscribers = [];
+      if (firebaseAuthUnsubscribe) {
+        try { firebaseAuthUnsubscribe(); } catch (e) {}
+        firebaseAuthUnsubscribe = null;
+      }
       firestoreDb = null;
+      firebaseAuth = null;
+      currentAuthUser = null;
       updateDbStatusUI(false);
     }
 
@@ -1416,6 +1404,32 @@
           app = firebase.initializeApp(active.config);
         }
         firestoreDb = firebase.firestore(app);
+        firebaseAuth = firebase.auth ? firebase.auth(app) : null;
+        if (firebaseAuth) {
+          firebaseAuthUnsubscribe = firebaseAuth.onAuthStateChanged(user => {
+            currentAuthUser = user || null;
+            isPastorAuthenticated = Boolean(user);
+            isSettingsAuthenticated = Boolean(user);
+            if (user) {
+              // 기존 클라이언트 암호 흔적 정리
+              try {
+                localStorage.removeItem('naeil_vision_lib_master_pin_2027');
+                localStorage.removeItem('naeil_vision_lib_register_pin_2027');
+              } catch (e) {}
+              if (firestoreDb && firebase.firestore && firebase.firestore.FieldValue) {
+                firestoreDb.collection('curation_2027_meta').doc('config').set({
+                  masterPin: firebase.firestore.FieldValue.delete(),
+                  registerPin: firebase.firestore.FieldValue.delete()
+                }, { merge: true }).catch(() => {});
+              }
+            }
+            updatePastorPageAuthUI();
+            const emailBadge = document.getElementById('settingsAuthEmailBadge');
+            if (emailBadge) {
+              emailBadge.textContent = user ? (user.email || '로그인됨') : '';
+            }
+          });
+        }
         updateDbStatusUI(true, active.config.projectId);
         startFirestoreSync();
         return true;
@@ -1489,16 +1503,10 @@
         console.error('Firestore 사진 동기화 오류:', err);
       });
 
-      // 4) 마스터 암호, 도서등록/관리 암호, 안내메세지 및 버전 동기화
+      // 4) 안내메세지, 배너 및 버전 동기화 (비밀번호는 서버 Auth에서만 관리)
       const unsubConfig = firestoreDb.collection('curation_2027_meta').doc('config').onSnapshot(doc => {
         if (doc.exists) {
           const data = doc.data() || {};
-          if (data.masterPin) {
-            localStorage.setItem(MASTER_PIN_KEY, data.masterPin);
-          }
-          if (data.registerPin) {
-            localStorage.setItem(REGISTER_PIN_KEY, data.registerPin);
-          }
           if (typeof data.noticeMessage === 'string') {
             adminNotice = data.noticeMessage;
             localStorage.setItem(NOTICE_KEY, adminNotice);
@@ -1611,8 +1619,6 @@
           await syncPhotoToCloud(key, dataUrl);
         }
         await firestoreDb.collection('curation_2027_meta').doc('config').set({
-          masterPin: getMasterPin(),
-          registerPin: getRegisterPin(),
           noticeMessage: adminNotice,
           heroBannerImage,
           heroBannerMode,
@@ -1818,16 +1824,8 @@
       } catch (e) {}
     }
 
-    function getMasterPin() {
-      return localStorage.getItem(MASTER_PIN_KEY) || '0000';
-    }
-
-    function getRegisterPin() {
-      return localStorage.getItem(REGISTER_PIN_KEY) || '1234';
-    }
-
     // =========================================================
-    // 4. 페이지 전환 및 인증 로직 (등록암호 고정 / 마스터 암호 변경)
+    // 4. 페이지 전환 및 Firebase Auth 서버 인증 로직
     // =========================================================
     function loadRoles() {
       try {
@@ -2686,12 +2684,13 @@
         renderHeroBanner();
         renderSettingsVersionList();
         renderSettingsRoleList();
-        document.getElementById('newMasterPinInput').value = '';
-        document.getElementById('confirmMasterPinInput').value = '';
-        document.getElementById('masterPinError').classList.add('hidden');
-        document.getElementById('newRegisterPinInput').value = '';
-        document.getElementById('confirmRegisterPinInput').value = '';
-        document.getElementById('registerPinError').classList.add('hidden');
+        const emailBadge = document.getElementById('settingsAuthEmailBadge');
+        if (emailBadge) {
+          emailBadge.textContent = currentAuthUser ? (currentAuthUser.email || '로그인됨') : '';
+        }
+        document.getElementById('newAuthPasswordInput').value = '';
+        document.getElementById('confirmAuthPasswordInput').value = '';
+        document.getElementById('authPasswordError').classList.add('hidden');
       } else if (mode === 'pastor') {
         pastorView.classList.remove('hidden');
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
@@ -2715,48 +2714,76 @@
       if (isPastorAuthenticated) {
         gate.classList.add('hidden');
         workspace.classList.remove('hidden');
-        badge.textContent = authPermissionType === 'master' ? '마스터 관리자 인증됨' : '등록암호 인증됨';
+        badge.textContent = currentAuthUser && currentAuthUser.email
+          ? `인증됨 (${currentAuthUser.email})`
+          : 'Firebase 인증됨';
         renderPastorPhotoStatusGrid();
         renderPastorManageList();
       } else {
         gate.classList.remove('hidden');
         workspace.classList.add('hidden');
-        document.getElementById('pastorPinInput').value = '';
-        document.getElementById('pastorAuthError').classList.add('hidden');
+        const pwInput = document.getElementById('pastorAuthPasswordInput');
+        if (pwInput) pwInput.value = '';
+        const errEl = document.getElementById('pastorAuthError');
+        if (errEl) errEl.classList.add('hidden');
       }
     }
 
-    function handlePastorAuthSubmit(e) {
+    function getFirebaseAuthErrorMessage(err) {
+      const code = err && err.code ? err.code : '';
+      if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
+        return 'Firebase 콘솔 > Authentication에서 이메일/비밀번호 로그인을 먼저 활성화해 주세요.';
+      }
+      if (code === 'auth/too-many-requests') {
+        return '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+      }
+      if (code === 'auth/requires-recent-login') {
+        return '보안을 위해 다시 로그인한 후 비밀번호를 변경해 주세요.';
+      }
+      return '이메일 또는 비밀번호가 일치하지 않습니다.';
+    }
+
+    async function handlePastorAuthSubmit(e) {
       e.preventDefault();
-      const inputVal = document.getElementById('pastorPinInput').value.trim();
-      const masterPin = getMasterPin();
-      const registerPin = getRegisterPin();
+      const email = (document.getElementById('pastorAuthEmailInput')?.value || '').trim();
+      const password = document.getElementById('pastorAuthPasswordInput')?.value || '';
       const errEl = document.getElementById('pastorAuthError');
+      const btn = document.getElementById('pastorAuthSubmitBtn');
 
-      if (inputVal === masterPin) {
-        isPastorAuthenticated = true;
-        authPermissionType = 'master';
-        errEl.classList.add('hidden');
-        updatePastorPageAuthUI();
-        showToast('마스터 암호로 인증되었습니다.');
-      } else if (inputVal === registerPin) {
-        isPastorAuthenticated = true;
-        authPermissionType = 'register';
-        errEl.classList.add('hidden');
-        updatePastorPageAuthUI();
-        showToast('도서등록/관리 암호로 인증되었습니다.');
-      } else {
+      if (!firebaseAuth) {
+        errEl.textContent = 'Firebase 인증 모듈이 연결되지 않았습니다.';
         errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      try {
+        await firebaseAuth.signInWithEmailAndPassword(email, password);
+        isPastorAuthenticated = true;
+        isSettingsAuthenticated = true;
+        authPermissionType = 'firebase';
+        errEl.classList.add('hidden');
+        updatePastorPageAuthUI();
+        showToast('로그인되었습니다.');
+      } catch (err) {
+        errEl.textContent = getFirebaseAuthErrorMessage(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
-    function lockPastorWorkspace() {
+    async function lockPastorWorkspace() {
+      if (firebaseAuth) {
+        try { await firebaseAuth.signOut(); } catch (e) {}
+      }
+      currentAuthUser = null;
       isPastorAuthenticated = false;
       isSettingsAuthenticated = false;
       authPermissionType = '';
       resetPastorInlineForm();
-      updatePastorPageAuthUI();
-      showToast('도서등록/관리 페이지가 잠금 처리되었습니다.');
+      switchPageMode('member');
+      showToast('로그아웃되어 잠금 처리되었습니다.');
     }
 
     function openMasterPinModal() {
@@ -2764,29 +2791,45 @@
         switchPageMode('settings');
         return;
       }
-      document.getElementById('verifySettingsPinInput').value = '';
-      document.getElementById('verifySettingsPinError').classList.add('hidden');
+      const pwInput = document.getElementById('verifySettingsPinInput');
+      if (pwInput) pwInput.value = '';
+      const errEl = document.getElementById('verifySettingsPinError');
+      if (errEl) errEl.classList.add('hidden');
       document.getElementById('masterPinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('verifySettingsPinInput').focus(), 50);
+      setTimeout(() => document.getElementById('verifySettingsEmailInput')?.focus(), 50);
     }
 
     function closeMasterPinModal() {
       document.getElementById('masterPinModal').classList.add('hidden');
     }
 
-    function handleVerifySettingsPin(e) {
+    async function handleVerifySettingsPin(e) {
       e.preventDefault();
-      const entered = document.getElementById('verifySettingsPinInput').value.trim();
+      const email = (document.getElementById('verifySettingsEmailInput')?.value || '').trim();
+      const password = document.getElementById('verifySettingsPinInput')?.value || '';
       const err = document.getElementById('verifySettingsPinError');
-      if (entered !== getMasterPin()) {
-        err.textContent = '설정된 마스터 암호가 일치하지 않습니다.';
+      const btn = document.getElementById('verifySettingsSubmitBtn');
+
+      if (!firebaseAuth) {
+        err.textContent = 'Firebase 인증 모듈이 연결되지 않았습니다.';
         err.classList.remove('hidden');
         return;
       }
-      isSettingsAuthenticated = true;
-      closeMasterPinModal();
-      switchPageMode('settings');
-      showToast('설정 페이지로 이동했습니다.');
+
+      if (btn) btn.disabled = true;
+      try {
+        await firebaseAuth.signInWithEmailAndPassword(email, password);
+        isPastorAuthenticated = true;
+        isSettingsAuthenticated = true;
+        closeMasterPinModal();
+        switchPageMode('settings');
+        showToast('설정 페이지로 이동했습니다.');
+      } catch (error) {
+        err.textContent = getFirebaseAuthErrorMessage(error);
+        err.classList.remove('hidden');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function handleSaveNotice(e) {
@@ -2802,68 +2845,38 @@
       showToast('안내메세지가 삭제되었습니다.');
     }
 
-    function handleChangeMasterPin(e) {
+    async function handleChangeAuthPassword(e) {
       e.preventDefault();
-      const next = document.getElementById('newMasterPinInput').value.trim();
-      const conf = document.getElementById('confirmMasterPinInput').value.trim();
-      const err = document.getElementById('masterPinError');
+      const next = document.getElementById('newAuthPasswordInput').value;
+      const conf = document.getElementById('confirmAuthPasswordInput').value;
+      const err = document.getElementById('authPasswordError');
 
-      if (next.length < 4) {
-        err.textContent = '새 마스터 암호는 4자리 이상 입력해 주세요.';
+      if (!firebaseAuth || !firebaseAuth.currentUser) {
+        err.textContent = '로그인된 계정이 없습니다.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (next.length < 6) {
+        err.textContent = '새 비밀번호는 6자리 이상 입력해 주세요.';
         err.classList.remove('hidden');
         return;
       }
       if (next !== conf) {
-        err.textContent = '새 마스터 암호 확인이 일치하지 않습니다.';
-        err.classList.remove('hidden');
-        return;
-      }
-      if (next === getRegisterPin()) {
-        err.textContent = '도서등록/관리 암호와 다르게 입력해 주세요.';
+        err.textContent = '새 비밀번호 확인이 일치하지 않습니다.';
         err.classList.remove('hidden');
         return;
       }
 
       err.classList.add('hidden');
-      localStorage.setItem(MASTER_PIN_KEY, next);
-      if (firestoreDb) {
-        firestoreDb.collection('curation_2027_meta').doc('config').set({ masterPin: next }, { merge: true }).catch(() => {});
-      }
-      document.getElementById('newMasterPinInput').value = '';
-      document.getElementById('confirmMasterPinInput').value = '';
-      showToast('마스터 암호가 성공적으로 변경되었습니다.');
-    }
-
-    function handleChangeRegisterPin(e) {
-      e.preventDefault();
-      const next = document.getElementById('newRegisterPinInput').value.trim();
-      const conf = document.getElementById('confirmRegisterPinInput').value.trim();
-      const err = document.getElementById('registerPinError');
-
-      if (next.length < 4) {
-        err.textContent = '새 도서등록/관리 암호는 4자리 이상 입력해 주세요.';
+      try {
+        await firebaseAuth.currentUser.updatePassword(next);
+        document.getElementById('newAuthPasswordInput').value = '';
+        document.getElementById('confirmAuthPasswordInput').value = '';
+        showToast('계정 비밀번호가 안전하게 변경되었습니다.');
+      } catch (error) {
+        err.textContent = getFirebaseAuthErrorMessage(error);
         err.classList.remove('hidden');
-        return;
       }
-      if (next !== conf) {
-        err.textContent = '새 도서등록/관리 암호 확인이 일치하지 않습니다.';
-        err.classList.remove('hidden');
-        return;
-      }
-      if (next === getMasterPin()) {
-        err.textContent = '마스터 암호와 다르게 입력해 주세요.';
-        err.classList.remove('hidden');
-        return;
-      }
-
-      err.classList.add('hidden');
-      localStorage.setItem(REGISTER_PIN_KEY, next);
-      if (firestoreDb) {
-        firestoreDb.collection('curation_2027_meta').doc('config').set({ registerPin: next }, { merge: true }).catch(() => {});
-      }
-      document.getElementById('newRegisterPinInput').value = '';
-      document.getElementById('confirmRegisterPinInput').value = '';
-      showToast('도서등록/관리 암호가 성공적으로 변경되었습니다.');
     }
 
     // =========================================================
