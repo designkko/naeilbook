@@ -1676,6 +1676,13 @@
       showToast('DB 연결이 해제되어 로컬 모드로 전환되었습니다.');
     }
 
+    function sortRosterSeniorFirst(list) {
+      if (!Array.isArray(list)) return [];
+      const seniors = list.filter(p => p.role === '담임목사');
+      const others = list.filter(p => p.role !== '담임목사');
+      return [...seniors, ...others];
+    }
+
     function syncActiveRosterRef() {
       const vid = currentVersionId || (curationVersions[0]?.id) || '2027-newyear';
       if (!Array.isArray(rostersByVersion[vid])) {
@@ -1686,6 +1693,7 @@
           rostersByVersion[vid] = DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
         }
       }
+      rostersByVersion[vid] = sortRosterSeniorFirst(rostersByVersion[vid]);
       PASTORS_ROSTER = rostersByVersion[vid];
     }
 
@@ -3482,7 +3490,17 @@
     function renderPastorManageList() {
       const container = document.getElementById('pastorManageList');
       const countEl = document.getElementById('adminBookCount');
-      const versionBooks = getVersionBooks();
+      const versionBooks = [...getVersionBooks()].sort((a, b) => {
+        const aSenior = a.role === '담임목사' ? 0 : 1;
+        const bSenior = b.role === '담임목사' ? 0 : 1;
+        if (aSenior !== bSenior) return aSenior - bSenior;
+        const aIdx = PASTORS_ROSTER.findIndex(p => p.role === a.role && p.name === a.pastorName);
+        const bIdx = PASTORS_ROSTER.findIndex(p => p.role === b.role && p.name === b.pastorName);
+        if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+        if (aIdx !== -1) return -1;
+        if (bIdx !== -1) return 1;
+        return 0;
+      });
       countEl.textContent = `${getCurrentVersionLabel()} · 총 ${versionBooks.length}권`;
 
       if (versionBooks.length === 0) {
