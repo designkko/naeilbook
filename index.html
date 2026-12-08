@@ -1284,7 +1284,7 @@
     /**
      * 북커버 HTML 생성 (표지 URL 우선, 없을 시 감성 북커버 테마 렌더링)
      */
-    function generateBookCoverHTML(book, sizeClass = 'w-24 sm:w-28 aspect-[3/4]') {
+    function generateBookCoverHTML(book, sizeClass = 'w-24 sm:w-28 aspect-[3/4]', isLarge = false) {
       const themes = {
         navy: { bg: 'bg-[#1B2A4A]', text: 'text-[#FAF8F5]', accent: 'text-[#E6D5B8]', border: 'border-[#B8924A]/40' },
         sage: { bg: 'bg-[#4A6B5D]', text: 'text-[#FAF8F5]', accent: 'text-[#E6D5B8]', border: 'border-white/25' },
@@ -1306,13 +1306,19 @@
         `;
       }
 
+      const padCls = isLarge ? 'p-4 pl-5' : 'p-3 pl-4';
+      const topCls = isLarge ? 'text-[10px]' : 'text-[8px]';
+      const titleCls = isLarge ? 'text-base sm:text-lg' : 'text-xs';
+      const authorCls = isLarge ? 'text-xs sm:text-sm font-medium' : 'text-[10px]';
+      const pubCls = isLarge ? 'text-[11px] sm:text-xs' : 'text-[9px]';
+
       return `
-        <div class="${sizeClass} rounded-r-xl rounded-l-sm book-3d shrink-0 ${t.bg} ${t.text} p-3 pl-4 flex flex-col justify-between border ${t.border}">
-          <span class="text-[8px] font-bold tracking-widest uppercase ${t.accent}">NAEIL LIBRARY</span>
-          <p class="font-serif-kr font-bold text-xs leading-snug line-clamp-4 break-keep">${escapeHTML(book.bookTitle)}</p>
+        <div class="${sizeClass} rounded-r-xl rounded-l-sm book-3d shrink-0 ${t.bg} ${t.text} ${padCls} flex flex-col justify-between border ${t.border}">
+          <span class="${topCls} font-bold tracking-widest uppercase ${t.accent}">NAEIL LIBRARY</span>
+          <p class="font-serif-kr font-bold ${titleCls} leading-snug line-clamp-4 break-keep">${escapeHTML(book.bookTitle)}</p>
           <div class="min-w-0">
-            <p class="text-[10px] opacity-85 truncate">${escapeHTML(book.author)}</p>
-            ${book.publisher ? `<p class="text-[9px] opacity-70 truncate mt-0.5">${escapeHTML(book.publisher)}</p>` : ''}
+            <p class="${authorCls} opacity-90 truncate">${escapeHTML(book.author)}</p>
+            ${book.publisher ? `<p class="${pubCls} opacity-75 truncate mt-0.5">${escapeHTML(book.publisher)}</p>` : ''}
           </div>
         </div>
       `;
@@ -2441,7 +2447,7 @@
       container.innerHTML = `
         <div class="flex flex-col sm:flex-row gap-5 sm:gap-7 items-center sm:items-start">
           <div class="shrink-0">
-            ${generateBookCoverHTML(book, 'w-36 sm:w-44 h-[192px] sm:h-[235px]')}
+            ${generateBookCoverHTML(book, 'w-36 sm:w-44 h-[192px] sm:h-[235px]', true)}
           </div>
           <div class="flex-1 min-w-0 flex flex-col justify-between w-full sm:h-[235px] overflow-hidden">
             <div class="min-w-0">
