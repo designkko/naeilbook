@@ -2439,12 +2439,12 @@
 
       container.classList.remove('hidden');
       container.innerHTML = `
-        <div class="flex flex-col sm:flex-row gap-5 sm:gap-7 items-center sm:items-stretch">
-          <div class="shrink-0 flex">
-            ${generateBookCoverHTML(book, 'w-36 sm:w-44 aspect-[3/4] sm:aspect-auto sm:h-full')}
+        <div class="flex flex-col sm:flex-row gap-5 sm:gap-7 items-center sm:items-start">
+          <div class="shrink-0">
+            ${generateBookCoverHTML(book, 'w-36 sm:w-44 h-[192px] sm:h-[235px]')}
           </div>
-          <div class="flex-1 min-w-0 flex flex-col justify-between w-full">
-            <div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between w-full sm:h-[235px] overflow-hidden">
+            <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-7 h-7')}
                 <span class="text-xs font-bold text-navy">${escapeHTML(book.pastorName)}</span>
@@ -2453,16 +2453,16 @@
                 }">${escapeHTML(book.role)}</span>
                 ${book.callNumber ? `<span class="text-[11px] text-slate-400">청구기호 ${escapeHTML(book.callNumber)}</span>` : ''}
               </div>
-              <h3 class="font-serif-kr text-lg sm:text-xl font-bold text-navy leading-snug break-keep mb-1">
+              <h3 class="font-serif-kr text-lg sm:text-xl font-bold text-navy leading-snug truncate mb-1">
                 ${escapeHTML(book.bookTitle)}
               </h3>
-              <p class="text-xs text-slate-500 font-medium mb-2.5">${metaLine}</p>
+              <p class="text-xs text-slate-500 font-medium truncate mb-2">${metaLine}</p>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 break-keep">
                 “${escapeHTML(book.recommendation)}”
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-sand/70">
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-sand/70 shrink-0">
               <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
                 ${ordered.map((item, idx) => {
                   const isActive = idx === spotlightIndex;
