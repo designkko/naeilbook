@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>내일비전도서관 | 2027 내일교회 목회자 신년 북큐레이션</title>
+  <title>내일비전도서관 | 북큐레이션</title>
 
   <!-- Pretendard (고딕 계열) -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -2128,6 +2128,7 @@
       if (pastorTitle) {
         pastorTitle.textContent = `${versionHighlight} 등록`;
       }
+      document.title = `내일비전도서관 | ${versionHighlight}`;
       const heroDescEl = document.getElementById('heroVersionDesc');
       if (heroDescEl) {
         heroDescEl.textContent = (currentVer && currentVer.heroDesc) ? currentVer.heroDesc : DEFAULT_HERO_DESC;
