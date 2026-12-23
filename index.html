@@ -388,10 +388,10 @@
           <form id="pastorBookForm" onsubmit="handleSaveBook(event)" class="space-y-6">
             <input type="hidden" id="editingBookId" value="" />
 
-            <!-- 1단계: 목회자 정보 -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- 1단계: 추천자 정보 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label class="block text-xs font-bold text-navy mb-1.5">직분 구분 <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-bold text-navy mb-1.5">분류 구분 <span class="text-red-500">*</span></label>
                 <select
                   id="inputRole"
                   onchange="handleRoleChange()"
@@ -404,14 +404,24 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-navy mb-1.5">목사님 성함 <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-bold text-navy mb-1.5">성함 <span class="text-red-500">*</span></label>
                 <select
                   id="inputPastorName"
                   onchange="handlePastorNameChange()"
                   class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm font-medium focus:outline-none focus:border-navy"
                 >
-                  <!-- JS로 직분별 명단 렌더링 -->
+                  <!-- JS로 분류별 명단 렌더링 -->
                 </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">직분</label>
+                <input
+                  id="inputPosition"
+                  type="text"
+                  placeholder="예: 목사, 장로, 권사"
+                  class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm focus:outline-none focus:border-navy"
+                />
               </div>
 
               <div>
@@ -609,10 +619,10 @@
             <span id="adminRosterCount" class="text-xs font-bold text-slate-500">총 14명</span>
           </div>
 
-          <!-- 목회자 추가 폼 -->
+          <!-- 명단 추가 폼 -->
           <form onsubmit="handleAddPastor(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 bg-ivory/70 p-4 rounded-2xl border border-sand/80">
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold text-navy mb-1">직분 <span class="text-red-500">*</span></label>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-navy mb-1">분류 <span class="text-red-500">*</span></label>
               <select
                 id="newPastorRole"
                 class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-navy"
@@ -621,13 +631,22 @@
                 <option value="전도사">전도사</option>
               </select>
             </div>
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-2">
               <label class="block text-[11px] font-bold text-navy mb-1">성함 <span class="text-red-500">*</span></label>
               <input
                 id="newPastorName"
                 type="text"
                 required
                 placeholder="예: 홍길동"
+                class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm focus:outline-none focus:border-navy"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-navy mb-1">직분</label>
+              <input
+                id="newPastorPosition"
+                type="text"
+                placeholder="예: 목사, 장로"
                 class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm focus:outline-none focus:border-navy"
               />
             </div>
@@ -831,13 +850,13 @@
         </div>
       </div>
 
-      <!-- 2-B) 직분 관리 (추가 · 수정 · 삭제) -->
+      <!-- 2-B) 분류 관리 (추가 · 수정 · 삭제) -->
       <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
         <div class="flex items-center gap-2 mb-2">
           <i class="fa-solid fa-id-badge text-gold"></i>
-          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">직분 관리 (추가 · 수정 · 삭제)</h3>
+          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">분류 관리 (추가 · 수정 · 삭제)</h3>
         </div>
-        <p class="text-xs text-slate-500 mb-4">담임목사, 부목사, 전도사 등 목회자 직분을 추가·수정·삭제할 수 있습니다. (소속 목회자가 있는 직분은 삭제할 수 없습니다.)</p>
+        <p class="text-xs text-slate-500 mb-4">담임목사, 부목사, 전도사 등 분류를 추가·수정·삭제할 수 있습니다. (소속 인원이 있는 분류는 삭제할 수 없습니다.)</p>
 
         <form onsubmit="handleAddRole(event)" class="flex flex-col sm:flex-row gap-2.5 mb-5">
           <input
@@ -845,14 +864,14 @@
             type="text"
             required
             maxlength="20"
-            placeholder="예: 강도사, 교육목사, 협동목사"
+            placeholder="예: 강도사, 교육목사, 장로"
             class="flex-1 px-4 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
           />
           <button
             type="submit"
             class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition shrink-0"
           >
-            <i class="fa-solid fa-plus mr-1 text-gold-light"></i>직분 추가
+            <i class="fa-solid fa-plus mr-1 text-gold-light"></i>분류 추가
           </button>
         </form>
 
@@ -1925,7 +1944,7 @@
       if (!roleName) return;
 
       if (rolesList.includes(roleName)) {
-        showToast('이미 동일한 이름의 직분이 있습니다.');
+        showToast('이미 동일한 이름의 분류가 있습니다.');
         return;
       }
 
@@ -1933,7 +1952,7 @@
       saveRoles();
       if (input) input.value = '';
       renderAll();
-      showToast(`'${roleName}' 직분이 추가되었습니다.`);
+      showToast(`'${roleName}' 분류가 추가되었습니다.`);
     }
 
     function startEditRole(roleName) {
@@ -1960,7 +1979,7 @@
         return;
       }
       if (rolesList.includes(newRole)) {
-        showToast('이미 동일한 이름의 직분이 있습니다.');
+        showToast('이미 동일한 이름의 분류가 있습니다.');
         return;
       }
 
@@ -2015,17 +2034,17 @@
       renderAll();
       const inputRoleEl = document.getElementById('inputRole');
       if (inputRoleEl) populatePastorSelect(inputRoleEl.value);
-      showToast(`직분명이 '${oldRole}' → '${newRole}'(으)로 변경되었습니다.`);
+      showToast(`분류명이 '${oldRole}' → '${newRole}'(으)로 변경되었습니다.`);
     }
 
     function requestDeleteRole(roleName) {
       if (rolesList.length <= 1) {
-        showToast('최소 1개의 직분은 유지해야 합니다.');
+        showToast('최소 1개의 분류는 유지해야 합니다.');
         return;
       }
       const memberCount = PASTORS_ROSTER.filter(p => p.role === roleName).length;
       if (memberCount > 0) {
-        showToast(`'${roleName}' 직분에 등록된 목회자(${memberCount}명)가 있어 삭제할 수 없습니다.`);
+        showToast(`'${roleName}' 분류에 등록된 인원(${memberCount}명)이 있어 삭제할 수 없습니다.`);
         return;
       }
       if (pendingDeleteRoleName === roleName) {
@@ -2034,7 +2053,7 @@
         pendingDeleteRoleName = null;
         saveRoles();
         renderAll();
-        showToast(`'${roleName}' 직분이 삭제되었습니다.`);
+        showToast(`'${roleName}' 분류가 삭제되었습니다.`);
       } else {
         pendingDeleteRoleName = roleName;
         renderSettingsRoleList();
@@ -2452,6 +2471,8 @@
       const { pastor, book } = current;
       const metaLine = [book.author, book.publisher].filter(Boolean).map(escapeHTML).join(' · ');
 
+      const spotlightPos = book.position || (pastor && pastor.position) || '';
+
       container.classList.remove('hidden');
       container.innerHTML = `
         <div class="flex flex-col sm:flex-row gap-5 sm:gap-7 items-center sm:items-start">
@@ -2463,6 +2484,7 @@
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-7 h-7')}
                 <span class="text-xs font-bold text-navy">${escapeHTML(book.pastorName)}</span>
+                ${spotlightPos ? `<span class="text-xs font-semibold text-slate-600">${escapeHTML(spotlightPos)}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
                   book.role === '담임목사' ? 'bg-navy text-gold-light' : 'bg-gold-pale text-navy'
                 }">${escapeHTML(book.role)}</span>
@@ -2976,8 +2998,9 @@
             <div class="flex items-center gap-3 min-w-0">
               ${generatePastorAvatarHTML(p.name, p.role, 'w-10 h-10')}
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-bold text-navy">${escapeHTML(p.name)}</span>
+                  ${p.position ? `<span class="text-[11px] font-semibold text-slate-600">${escapeHTML(p.position)}</span>` : ''}
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     p.role === '전도사' ? 'bg-sage/15 text-sage' : 'bg-gold-pale text-navy'
                   }">${escapeHTML(p.role)}</span>
@@ -3014,16 +3037,17 @@
       e.preventDefault();
       const role = document.getElementById('newPastorRole').value;
       const name = document.getElementById('newPastorName').value.trim();
+      const position = (document.getElementById('newPastorPosition')?.value || '').trim();
       const department = document.getElementById('newPastorDept').value.trim();
 
       if (!name) {
-        showToast('목사님 성함을 입력해 주세요.');
+        showToast('성함을 입력해 주세요.');
         return;
       }
 
       const exists = PASTORS_ROSTER.some(p => p.role === role && p.name === name);
       if (exists) {
-        showToast(`이미 명단에 등록된 ${name} ${role}님입니다.`);
+        showToast(`이미 명단에 등록된 ${name} (${role})입니다.`);
         return;
       }
 
@@ -3031,7 +3055,8 @@
         id: 'p-' + Date.now(),
         role,
         name,
-        titleLabel: `${name} ${role}`,
+        position,
+        titleLabel: `${name} ${position || role}`,
         department: department || role,
         photoUrl: ''
       };
@@ -3044,6 +3069,7 @@
 
       saveRoster();
       document.getElementById('newPastorName').value = '';
+      if (document.getElementById('newPastorPosition')) document.getElementById('newPastorPosition').value = '';
       document.getElementById('newPastorDept').value = '';
 
       const currentRole = document.getElementById('inputRole').value;
@@ -3322,6 +3348,7 @@
       const editingId = document.getElementById('editingBookId').value;
       const role = document.getElementById('inputRole').value;
       const pastorName = document.getElementById('inputPastorName').value;
+      const position = (document.getElementById('inputPosition')?.value || '').trim();
       const department = document.getElementById('inputDepartment').value.trim();
       const bookTitle = document.getElementById('inputBookTitle').value.trim();
       const author = document.getElementById('inputAuthor').value.trim();
@@ -3348,6 +3375,7 @@
             versionId: getBookVersionId(books[idx]),
             role,
             pastorName,
+            position,
             department,
             bookTitle,
             author,
@@ -3369,6 +3397,7 @@
           versionId: currentVersionId,
           role,
           pastorName,
+          position,
           department,
           bookTitle,
           author,
@@ -3402,6 +3431,9 @@
     function applyBookToForm(book) {
       if (book) {
         document.getElementById('editingBookId').value = book.id;
+        if (document.getElementById('inputPosition') && book.position !== undefined) {
+          document.getElementById('inputPosition').value = book.position || '';
+        }
         document.getElementById('inputDepartment').value = book.department || '';
         document.getElementById('inputBookTitle').value = book.bookTitle || '';
         document.getElementById('inputAuthor').value = book.author || '';
@@ -3674,6 +3706,7 @@
         }
 
         const isLiked = likedIds.has(book.id);
+        const cardPos = book.position || (p && p.position) || '';
         return `
           <article class="bg-white rounded-3xl border border-sand p-6 shadow-2xs hover:shadow-md hover:border-gold/50 transition flex flex-col justify-between">
             <div>
@@ -3681,8 +3714,9 @@
               <div class="flex items-center gap-3.5 pb-4 mb-4 border-b border-sand/70">
                 ${generatePastorAvatarHTML(book.pastorName, book.role, 'w-14 h-14')}
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-sm text-navy">${escapeHTML(book.pastorName)}</span>
+                    ${cardPos ? `<span class="text-xs font-semibold text-slate-600">${escapeHTML(cardPos)}</span>` : ''}
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       book.role === '담임목사' ? 'bg-navy text-gold-light' : 'bg-gold-pale text-navy'
                     }">${escapeHTML(book.role)}</span>
@@ -3864,6 +3898,10 @@
       const role = document.getElementById('inputRole').value;
       const name = document.getElementById('inputPastorName').value;
       const pastor = PASTORS_ROSTER.find(p => p.role === role && p.name === name);
+      const posInput = document.getElementById('inputPosition');
+      if (posInput) {
+        posInput.value = pastor ? (pastor.position || '') : '';
+      }
       const deptInput = document.getElementById('inputDepartment');
       if (deptInput) {
         deptInput.value = pastor ? (pastor.department || '') : '';
