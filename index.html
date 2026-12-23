@@ -1186,7 +1186,7 @@
     };
 
     const DEFAULT_PASTORS_ROSTER = [
-      { id: 'p-lee-kh', role: '담임목사', name: '이관형', titleLabel: '이관형 담임목사', department: '담임목사', photoUrl: '' },
+      { id: 'p-lee-kh', role: '담임목사', name: '이관형', position: '목사', titleLabel: '이관형 목사 담임목사', department: '담임목사', photoUrl: '' },
       { id: 'p-joo-wi', role: '부목사', name: '주원일', titleLabel: '주원일 부목사', department: '선임 / 온유4교구 / 미목위원회', photoUrl: '' },
       { id: 'p-kim-dw', role: '부목사', name: '김동우', titleLabel: '김동우 부목사', department: '행정 / 믿음1교구 / 사랑부', photoUrl: '' },
       { id: 'p-cho-jh', role: '부목사', name: '조재훈', titleLabel: '조재훈 부목사', department: '장년목양디렉터 / 온유1,2교구', photoUrl: '' },
@@ -1723,7 +1723,11 @@
           rostersByVersion[vid] = DEFAULT_PASTORS_ROSTER.map(p => ({ ...p }));
         }
       }
-      rostersByVersion[vid] = sortRosterSeniorFirst(rostersByVersion[vid]);
+      rostersByVersion[vid] = sortRosterSeniorFirst(rostersByVersion[vid]).map(p => (
+        (p.id === 'p-lee-kh' || (p.role === '담임목사' && p.name === '이관형')) && p.position === undefined
+          ? { ...p, position: '목사' }
+          : p
+      ));
       PASTORS_ROSTER = rostersByVersion[vid];
     }
 
