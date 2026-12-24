@@ -118,16 +118,19 @@
           <button
             id="navMemberBtn"
             onclick="switchPageMode('member')"
+            title="처음으로"
+            aria-label="처음으로"
             class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-xs"
           >
-            <i class="fa-solid fa-book-open mr-1"></i>처음으로
+            <i class="fa-solid fa-book-open"></i>
           </button>
           <button
             id="navPastorBtn"
             onclick="switchPageMode('pastor')"
+            title="도서등록/관리"
             class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy"
           >
-            <i class="fa-solid fa-pen-nib mr-1"></i>도서등록/관리
+            <i class="fa-solid fa-pen-nib mr-1"></i>관리
           </button>
         </nav>
 
@@ -416,12 +419,12 @@
 
               <div>
                 <label class="block text-xs font-bold text-navy mb-1.5">직분</label>
-                <input
+                <select
                   id="inputPosition"
-                  type="text"
-                  placeholder="예: 목사, 장로, 권사"
-                  class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm focus:outline-none focus:border-navy"
-                />
+                  class="w-full px-3.5 py-2.5 rounded-2xl border border-sand bg-ivory/40 text-sm font-medium focus:outline-none focus:border-navy"
+                >
+                  <option value="">직분 선택 (선택 안 함)</option>
+                </select>
               </div>
 
               <div>
@@ -643,12 +646,12 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-bold text-navy mb-1">직분</label>
-              <input
+              <select
                 id="newPastorPosition"
-                type="text"
-                placeholder="예: 목사, 장로"
-                class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm focus:outline-none focus:border-navy"
-              />
+                class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-navy"
+              >
+                <option value="">선택 안 함</option>
+              </select>
             </div>
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-navy mb-1">담당 교구 / 사역</label>
@@ -876,6 +879,36 @@
         </form>
 
         <div id="settingsRoleList" class="space-y-2.5">
+          <!-- JS로 분류 목록 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 2-C) 직분 관리 (추가 · 수정 · 삭제) -->
+      <div class="bg-white rounded-3xl border border-sand p-6 sm:p-7 shadow-sm">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-award text-gold"></i>
+          <h3 class="font-serif-kr text-base sm:text-lg font-bold text-navy">직분 관리 (추가 · 수정 · 삭제)</h3>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">목사, 전도사, 장로, 권사, 집사 등 직분을 등록·수정·삭제할 수 있습니다. 등록한 직분은 도서 등록 및 명단 관리에서 선택할 수 있습니다.</p>
+
+        <form onsubmit="handleAddPosition(event)" class="flex flex-col sm:flex-row gap-2.5 mb-5">
+          <input
+            id="settingsPositionInput"
+            type="text"
+            required
+            maxlength="20"
+            placeholder="예: 목사, 전도사, 장로, 권사, 집사"
+            class="flex-1 px-4 py-2.5 rounded-xl border border-sand text-sm focus:outline-none focus:border-navy"
+          />
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition shrink-0"
+          >
+            <i class="fa-solid fa-plus mr-1 text-gold-light"></i>직분 추가
+          </button>
+        </form>
+
+        <div id="settingsPositionList" class="space-y-2.5">
           <!-- JS로 직분 목록 렌더링 -->
         </div>
       </div>
@@ -1170,6 +1203,7 @@
     const VERSIONS_KEY = 'naeil_vision_lib_versions_2027';
     const DEFAULT_VERSION_KEY = 'naeil_vision_lib_default_version_2027';
     const ROLES_KEY = 'naeil_vision_lib_roles_2027';
+    const POSITIONS_KEY = 'naeil_vision_lib_positions_2027';
     const PASTOR_PHOTOS_KEY = 'naeil_vision_lib_pastor_photos_2027';
     const ROSTER_KEY = 'naeil_vision_lib_roster_2027';
     const ROSTERS_BY_VERSION_KEY = 'naeil_vision_lib_rosters_by_ver_2027';
@@ -1216,6 +1250,7 @@
     ];
 
     const DEFAULT_ROLES = ['담임목사', '부목사', '전도사'];
+    const DEFAULT_POSITIONS = ['목사', '강도사', '전도사', '장로', '권사', '안수집사', '집사'];
 
     const INITIAL_BOOKS = [];
 
@@ -1226,6 +1261,10 @@
     let rolesList = [];
     let editingRoleName = null;
     let pendingDeleteRoleName = null;
+    let positionsList = [];
+    let hasExplicitPositionsConfig = false;
+    let editingPositionName = null;
+    let pendingDeletePositionName = null;
     let curationVersions = [];
     let defaultVersionId = '2027-newyear';
     let currentVersionId = '2027-newyear';
@@ -1360,7 +1399,9 @@
       loadLikedIds();
       loadAdminNotice();
       loadHeroBanner();
+      loadPositions();
       updateRoleCounts();
+      renderPositionSelectors();
       populatePastorSelect(rolesList.includes('부목사') ? '부목사' : (rolesList[0] || ''));
       renderAll();
       initFirebaseIfConfigured();
@@ -1459,6 +1500,7 @@
         list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '') || (b.id || '').localeCompare(a.id || ''));
         books = list;
         saveBooksLocalOnly();
+        if (!hasExplicitPositionsConfig) ensureUsedPositionsIncluded();
         renderAll();
       }, err => {
         console.error('Firestore 도서 동기화 오류:', err);
@@ -1472,6 +1514,7 @@
             rostersByVersion = data.byVersion;
             syncActiveRosterRef();
             saveRosterLocalOnly();
+            if (!hasExplicitPositionsConfig) ensureUsedPositionsIncluded();
             const roleEl = document.getElementById('inputRole');
             if (roleEl) populatePastorSelect(roleEl.value);
             renderAll();
@@ -1481,6 +1524,7 @@
             rostersByVersion[currentVersionId] = data.list;
             syncActiveRosterRef();
             saveRosterLocalOnly();
+            if (!hasExplicitPositionsConfig) ensureUsedPositionsIncluded();
             const roleEl = document.getElementById('inputRole');
             if (roleEl) populatePastorSelect(roleEl.value);
             renderAll();
@@ -1555,6 +1599,14 @@
           if (Array.isArray(data.roles) && data.roles.length > 0) {
             rolesList = data.roles;
             localStorage.setItem(ROLES_KEY, JSON.stringify(rolesList));
+            renderAll();
+          }
+          if (Array.isArray(data.positions)) {
+            hasExplicitPositionsConfig = true;
+            positionsList = data.positions
+              .map(p => (typeof p === 'string' ? p.trim() : ''))
+              .filter((p, idx, arr) => p && arr.indexOf(p) === idx);
+            localStorage.setItem(POSITIONS_KEY, JSON.stringify(positionsList));
             renderAll();
           }
         }
@@ -1638,7 +1690,8 @@
           heroBannerMode,
           versions: curationVersions,
           defaultVersionId,
-          roles: rolesList
+          roles: rolesList,
+          positions: positionsList
         }, { merge: true });
         showToast(`현재 데이터(도서 ${books.length}권, 명단 ${PASTORS_ROSTER.length}명)를 DB에 업로드했습니다!`);
       } catch (e) {
@@ -2067,6 +2120,301 @@
           if (pendingDeleteRoleName === roleName) {
             pendingDeleteRoleName = null;
             renderSettingsRoleList();
+          }
+        }, 4000);
+      }
+    }
+
+    function ensureUsedPositionsIncluded() {
+      // 명단 및 도서에 이미 사용 중인 직분이 누락되어 있으면 자동 포함
+      Object.values(rostersByVersion).forEach(roster => {
+        if (!Array.isArray(roster)) return;
+        roster.forEach(p => {
+          const pos = (p?.position || '').trim();
+          if (pos && !positionsList.includes(pos)) {
+            positionsList.push(pos);
+          }
+        });
+      });
+      PASTORS_ROSTER.forEach(p => {
+        const pos = (p?.position || '').trim();
+        if (pos && !positionsList.includes(pos)) {
+          positionsList.push(pos);
+        }
+      });
+      books.forEach(b => {
+        const pos = (b?.position || '').trim();
+        if (pos && !positionsList.includes(pos)) {
+          positionsList.push(pos);
+        }
+      });
+    }
+
+    function loadPositions() {
+      let hasStored = false;
+      try {
+        const raw = localStorage.getItem(POSITIONS_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            positionsList = parsed
+              .map(p => (typeof p === 'string' ? p.trim() : ''))
+              .filter((p, idx, arr) => p && arr.indexOf(p) === idx);
+            hasStored = true;
+          }
+        }
+      } catch (e) {}
+      hasExplicitPositionsConfig = hasStored;
+      if (!hasStored) {
+        positionsList = [...DEFAULT_POSITIONS];
+      }
+      if (!hasExplicitPositionsConfig) {
+        ensureUsedPositionsIncluded();
+      }
+    }
+
+    function savePositions() {
+      hasExplicitPositionsConfig = true;
+      try {
+        localStorage.setItem(POSITIONS_KEY, JSON.stringify(positionsList));
+      } catch (e) {}
+      if (firestoreDb) {
+        firestoreDb.collection('curation_2027_meta').doc('config').set({
+          positions: positionsList
+        }, { merge: true }).catch(() => {});
+      }
+    }
+
+    function buildPositionOptionsHTML(selectedValue = '', emptyLabel = '직분 선택 (선택 안 함)', includeCustomSelected = true) {
+      const normalized = (selectedValue || '').trim();
+      const options = [...positionsList];
+      if (includeCustomSelected && normalized && !options.includes(normalized)) {
+        options.push(normalized);
+      }
+      return `<option value="">${escapeHTML(emptyLabel)}</option>` +
+        options.map(pos => (
+          `<option value="${escapeHTML(pos)}" ${pos === normalized ? 'selected' : ''}>${escapeHTML(pos)}</option>`
+        )).join('');
+    }
+
+    function setSelectPositionValue(selectEl, value, emptyLabel = '직분 선택 (선택 안 함)') {
+      if (!selectEl) return;
+      const normalized = (value || '').trim();
+      selectEl.innerHTML = buildPositionOptionsHTML(normalized, emptyLabel, true);
+      selectEl.value = normalized;
+    }
+
+    function renderPositionSelectors() {
+      const posSelect = document.getElementById('inputPosition');
+      if (posSelect) {
+        const prevPos = (posSelect.value || '').trim();
+        const role = document.getElementById('inputRole')?.value || '';
+        const name = document.getElementById('inputPastorName')?.value || '';
+        const pastor = PASTORS_ROSTER.find(p => p.role === role && p.name === name);
+        const existingBook = books.find(b => getBookVersionId(b) === currentVersionId && b.role === role && b.pastorName === name);
+        const preserveCustom = Boolean(
+          prevPos &&
+          ((pastor && pastor.position === prevPos) || (existingBook && existingBook.position === prevPos))
+        );
+        const nextPos = (prevPos && (positionsList.includes(prevPos) || preserveCustom)) ? prevPos : '';
+        posSelect.innerHTML = buildPositionOptionsHTML(nextPos, '직분 선택 (선택 안 함)', preserveCustom);
+        posSelect.value = nextPos;
+      }
+
+      const newPosSelect = document.getElementById('newPastorPosition');
+      if (newPosSelect) {
+        const prevNewPos = (newPosSelect.value || '').trim();
+        const nextNewPos = (prevNewPos && positionsList.includes(prevNewPos)) ? prevNewPos : '';
+        newPosSelect.innerHTML = buildPositionOptionsHTML(nextNewPos, '선택 안 함', false);
+        newPosSelect.value = nextNewPos;
+      }
+    }
+
+    function renderSettingsPositionList() {
+      const container = document.getElementById('settingsPositionList');
+      if (!container) return;
+
+      if (positionsList.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 bg-ivory/50 rounded-2xl border border-sand">등록된 직분이 없습니다. 위에서 직분을 추가해 주세요.</p>`;
+        return;
+      }
+
+      container.innerHTML = positionsList.map((pos, idx) => {
+        const count = PASTORS_ROSTER.filter(p => p.position === pos).length;
+        const isEditing = editingPositionName === pos;
+        const isConfirming = pendingDeletePositionName === pos;
+
+        if (isEditing) {
+          return `
+            <form onsubmit="handleSavePositionEdit(event, ${idx})" class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-gold-pale/50 border border-gold/50">
+              <input
+                id="editPositionInput"
+                type="text"
+                required
+                maxlength="20"
+                value="${escapeHTML(pos)}"
+                class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border border-sand bg-white text-sm font-bold text-navy focus:outline-none focus:border-navy"
+              />
+              <div class="flex items-center gap-1.5">
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition">저장</button>
+                <button type="button" onclick="cancelEditPosition()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">취소</button>
+              </div>
+            </form>
+          `;
+        }
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-ivory/70 border border-sand">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-navy">${escapeHTML(pos)}</span>
+              <span class="text-xs text-slate-500">(${count}명)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="startEditPosition(${idx})"
+                class="px-3 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy hover:border-gold transition"
+              ><i class="fa-solid fa-pen mr-1 text-gold"></i>수정</button>
+              <button
+                type="button"
+                onclick="requestDeletePosition(${idx})"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  isConfirming
+                    ? 'bg-red-600 text-white'
+                    : 'bg-white border border-sand text-red-600 hover:bg-red-50'
+                }"
+              >${isConfirming ? '삭제 확정' : '삭제'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddPosition(e) {
+      e.preventDefault();
+      const input = document.getElementById('settingsPositionInput');
+      const positionName = (input?.value || '').trim();
+      if (!positionName) return;
+
+      if (positionsList.includes(positionName)) {
+        showToast('이미 동일한 이름의 직분이 있습니다.');
+        return;
+      }
+
+      positionsList.push(positionName);
+      savePositions();
+      if (input) input.value = '';
+      renderAll();
+      showToast(`'${positionName}' 직분이 추가되었습니다.`);
+    }
+
+    function startEditPosition(idx) {
+      const positionName = positionsList[idx];
+      if (!positionName) return;
+      editingPositionName = positionName;
+      pendingDeletePositionName = null;
+      renderSettingsPositionList();
+      setTimeout(() => document.getElementById('editPositionInput')?.focus(), 30);
+    }
+
+    function cancelEditPosition() {
+      editingPositionName = null;
+      renderSettingsPositionList();
+    }
+
+    function handleSavePositionEdit(e, idx) {
+      e.preventDefault();
+      const oldPosition = positionsList[idx];
+      if (!oldPosition) return;
+      const input = document.getElementById('editPositionInput');
+      const newPosition = (input?.value || '').trim();
+      if (!newPosition) return;
+
+      if (newPosition === oldPosition) {
+        editingPositionName = null;
+        renderSettingsPositionList();
+        return;
+      }
+      if (positionsList.includes(newPosition)) {
+        showToast('이미 동일한 이름의 직분이 있습니다.');
+        return;
+      }
+
+      positionsList = positionsList.map(p => (p === oldPosition ? newPosition : p));
+      savePositions();
+
+      let rosterChanged = false;
+      Object.keys(rostersByVersion).forEach(vid => {
+        if (!Array.isArray(rostersByVersion[vid])) return;
+        rostersByVersion[vid] = rostersByVersion[vid].map(p => {
+          if (p.position !== oldPosition) return p;
+          rosterChanged = true;
+          return {
+            ...p,
+            position: newPosition,
+            titleLabel: `${p.name} ${newPosition || p.role}`
+          };
+        });
+      });
+      syncActiveRosterRef();
+      if (rosterChanged) saveRoster();
+
+      const updatedBooks = [];
+      books = books.map(b => {
+        if (b.position !== oldPosition) return b;
+        const nextBook = { ...b, position: newPosition };
+        updatedBooks.push(nextBook);
+        return nextBook;
+      });
+      if (updatedBooks.length > 0) {
+        saveBooks();
+        updatedBooks.forEach(b => syncBookToCloud(b));
+      }
+
+      const posSelect = document.getElementById('inputPosition');
+      if (posSelect && posSelect.value === oldPosition) {
+        setSelectPositionValue(posSelect, newPosition);
+      }
+      const newPosSelect = document.getElementById('newPastorPosition');
+      if (newPosSelect && newPosSelect.value === oldPosition) {
+        setSelectPositionValue(newPosSelect, newPosition, '선택 안 함');
+      }
+
+      editingPositionName = null;
+      renderAll();
+      showToast(`직분명이 '${oldPosition}' → '${newPosition}'(으)로 변경되었습니다.`);
+    }
+
+    function requestDeletePosition(idx) {
+      const positionName = positionsList[idx];
+      if (!positionName) return;
+
+      const memberCount = PASTORS_ROSTER.filter(p => p.position === positionName).length;
+      if (memberCount > 0) {
+        showToast(`'${positionName}' 직분이 지정된 인원(${memberCount}명)이 있어 삭제할 수 없습니다.`);
+        return;
+      }
+
+      const bookCount = books.filter(b => b.position === positionName).length;
+      if (bookCount > 0) {
+        showToast(`'${positionName}' 직분이 사용된 추천 도서(${bookCount}권)가 있어 삭제할 수 없습니다.`);
+        return;
+      }
+
+      if (pendingDeletePositionName === positionName) {
+        positionsList = positionsList.filter(p => p !== positionName);
+        pendingDeletePositionName = null;
+        savePositions();
+        renderAll();
+        showToast(`'${positionName}' 직분이 삭제되었습니다.`);
+      } else {
+        pendingDeletePositionName = positionName;
+        renderSettingsPositionList();
+        showToast('삭제 확인을 위해 [삭제 확정] 버튼을 한 번 더 눌러주세요.');
+        setTimeout(() => {
+          if (pendingDeletePositionName === positionName) {
+            pendingDeletePositionName = null;
+            renderSettingsPositionList();
           }
         }, 4000);
       }
@@ -2715,6 +3063,7 @@
         renderHeroBanner();
         renderSettingsVersionList();
         renderSettingsRoleList();
+        renderSettingsPositionList();
         document.getElementById('newMasterPinInput').value = '';
         document.getElementById('confirmMasterPinInput').value = '';
         document.getElementById('masterPinError').classList.add('hidden');
@@ -2901,6 +3250,7 @@
     function renderAll() {
       renderVersionSelectors();
       updateRoleCounts();
+      renderPositionSelectors();
       renderRosterChips();
       renderMemberCards();
       renderPastorPhotoStatusGrid();
@@ -2908,6 +3258,7 @@
       renderPastorRosterManageList();
       renderSettingsVersionList();
       renderSettingsRoleList();
+      renderSettingsPositionList();
       renderAutoSpotlight();
     }
 
@@ -3028,13 +3379,12 @@
                 </div>
                 <div class="sm:col-span-3">
                   <label class="block text-[11px] font-bold text-navy mb-1">직분</label>
-                  <input
-                    id="editPastorPositionInput"
-                    type="text"
-                    value="${escapeHTML(p.position || '')}"
-                    placeholder="예: 목사, 장로"
-                    class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm focus:outline-none focus:border-navy"
-                  />
+                  <select
+                    id="editPastorPositionSelect"
+                    class="w-full px-3 py-2 rounded-xl border border-sand bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-navy"
+                  >
+                    ${buildPositionOptionsHTML(p.position || '', '선택 안 함', true)}
+                  </select>
                 </div>
                 <div class="sm:col-span-5">
                   <label class="block text-[11px] font-bold text-navy mb-1">담당 교구 / 사역</label>
@@ -3121,7 +3471,7 @@
 
       const nextRole = document.getElementById('editPastorRoleSelect').value;
       const nextName = document.getElementById('editPastorNameInput').value.trim();
-      const nextPosition = (document.getElementById('editPastorPositionInput')?.value || '').trim();
+      const nextPosition = (document.getElementById('editPastorPositionSelect')?.value || '').trim();
       const nextDept = (document.getElementById('editPastorDeptInput')?.value || '').trim();
 
       if (!nextName) {
@@ -3592,7 +3942,7 @@
       if (book) {
         document.getElementById('editingBookId').value = book.id;
         if (document.getElementById('inputPosition') && book.position !== undefined) {
-          document.getElementById('inputPosition').value = book.position || '';
+          setSelectPositionValue(document.getElementById('inputPosition'), book.position || '');
         }
         document.getElementById('inputDepartment').value = book.department || '';
         document.getElementById('inputBookTitle').value = book.bookTitle || '';
@@ -4060,7 +4410,7 @@
       const pastor = PASTORS_ROSTER.find(p => p.role === role && p.name === name);
       const posInput = document.getElementById('inputPosition');
       if (posInput) {
-        posInput.value = pastor ? (pastor.position || '') : '';
+        setSelectPositionValue(posInput, pastor ? (pastor.position || '') : '');
       }
       const deptInput = document.getElementById('inputDepartment');
       if (deptInput) {
@@ -4077,11 +4427,12 @@
 
     function exportBackupJson() {
       const payload = {
-        version: 4,
+        version: 5,
         exportedAt: new Date().toISOString(),
         versions: curationVersions,
         defaultVersionId,
         roles: rolesList,
+        positions: positionsList,
         rostersByVersion,
         roster: PASTORS_ROSTER,
         books,
@@ -4114,6 +4465,12 @@
           if (Array.isArray(data.roles) && data.roles.length > 0) {
             rolesList = data.roles;
             saveRoles();
+          }
+          if (Array.isArray(data.positions)) {
+            positionsList = data.positions
+              .map(p => (typeof p === 'string' ? p.trim() : ''))
+              .filter((p, idx, arr) => p && arr.indexOf(p) === idx);
+            savePositions();
           }
           if (Array.isArray(data.versions) && data.versions.length > 0) {
             curationVersions = data.versions;
