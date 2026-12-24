@@ -98,16 +98,16 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold tracking-wider text-gold uppercase">NAEIL VISION LIBRARY</span>
+              <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-gold uppercase truncate">NAEIL VISION LIBRARY</span>
             </div>
-            <h1 class="font-serif-kr font-bold text-navy text-base sm:text-lg truncate">내일비전도서관 북큐레이션</h1>
+            <h1 class="font-serif-kr font-bold text-navy text-sm sm:text-lg truncate">내일비전도서관 북큐레이션</h1>
           </div>
         </a>
         <select
           id="headerVersionSelect"
           onchange="setCurrentVersion(this.value)"
           title="북큐레이션 버전 선택"
-          class="px-2.5 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy focus:outline-none focus:border-gold shadow-2xs shrink-0 max-w-[130px] sm:max-w-[180px]"
+          class="hidden md:block px-2.5 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy focus:outline-none focus:border-gold shadow-2xs shrink-0 max-w-[180px]"
         ></select>
       </div>
 
@@ -152,9 +152,21 @@
   ========================================================== -->
   <main id="memberPageView" class="flex-1">
     <!-- 히어로 배너 섹션 -->
-    <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-10 sm:py-14">
+    <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-8 sm:py-14">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
         <div class="flex-1 min-w-0 max-w-2xl">
+          <!-- 모바일 전용 버전 선택 (홈 상단) -->
+          <div class="md:hidden mb-4 flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 shrink-0">
+              <i class="fa-solid fa-layer-group text-gold"></i>버전
+            </span>
+            <select
+              id="mobileVersionSelect"
+              onchange="setCurrentVersion(this.value)"
+              title="북큐레이션 버전 선택"
+              class="px-3 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy focus:outline-none focus:border-gold shadow-2xs max-w-[200px]"
+            ></select>
+          </div>
           <h2 class="font-serif-kr font-bold text-navy leading-snug mb-4 break-keep">
             <span id="heroTitlePrefix" class="block text-lg sm:text-2xl font-semibold">내일교회 목회자들이 성도님께 권하는</span>
             <span id="heroVersionLabel" class="block text-3xl sm:text-5xl font-extrabold text-gold mt-1">2027 신년 추천 도서</span>
@@ -2581,12 +2593,20 @@
         heroDescEl.textContent = (currentVer && currentVer.heroDesc) ? currentVer.heroDesc : DEFAULT_HERO_DESC;
       }
 
+      const versionOptionsHTML = curationVersions.map(v => (
+        `<option value="${escapeHTML(v.id)}">${escapeHTML(v.label)}</option>`
+      )).join('');
+
       const headerSelect = document.getElementById('headerVersionSelect');
       if (headerSelect) {
-        headerSelect.innerHTML = curationVersions.map(v => (
-          `<option value="${escapeHTML(v.id)}">${escapeHTML(v.label)}</option>`
-        )).join('');
+        headerSelect.innerHTML = versionOptionsHTML;
         headerSelect.value = currentVersionId;
+      }
+
+      const mobileSelect = document.getElementById('mobileVersionSelect');
+      if (mobileSelect) {
+        mobileSelect.innerHTML = versionOptionsHTML;
+        mobileSelect.value = currentVersionId;
       }
 
       const pastorSelect = document.getElementById('pastorVersionSelect');
