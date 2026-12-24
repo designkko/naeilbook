@@ -92,9 +92,9 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
       <!-- 좌측 로고 & 타이틀 + 버전 선택 드롭박스 -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <a href="#member" onclick="switchPageMode('member'); return false;" class="flex items-center gap-3 min-w-0 group">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-navy text-gold-light flex items-center justify-center shrink-0 shadow-sm group-hover:bg-navy-light transition">
-            <i class="fa-solid fa-book-bible text-lg sm:text-xl"></i>
+        <a href="#member" onclick="switchPageMode('member'); return false;" class="flex items-center gap-2.5 sm:gap-3 min-w-0 group">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-navy text-gold-light flex items-center justify-center shrink-0 shadow-sm group-hover:bg-navy-light transition">
+            <i class="fa-solid fa-book-bible text-base sm:text-xl"></i>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
@@ -114,13 +114,25 @@
       <!-- 우측 페이지 전환 탭 & 마스터 암호 설정 -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <!-- 페이지 전환 세그먼트 -->
-        <nav class="flex items-center bg-sand/60 p-1 rounded-2xl border border-sand">
+        <nav class="relative flex items-center bg-sand/60 p-1 rounded-2xl border border-sand">
+          <button
+            type="button"
+            id="mobileVersionBtn"
+            onclick="toggleMobileVersionMenu(event)"
+            title="북큐레이션 버전 선택"
+            aria-label="북큐레이션 버전 선택"
+            aria-expanded="false"
+            class="md:hidden inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-navy text-white shadow-xs"
+          >
+            <i class="fa-solid fa-layer-group"></i>
+            <i class="fa-solid fa-caret-down text-[9px] opacity-80"></i>
+          </button>
           <button
             id="navMemberBtn"
             onclick="switchPageMode('member')"
             title="처음으로"
             aria-label="처음으로"
-            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-xs"
+            class="hidden md:inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-xs"
           >
             <i class="fa-solid fa-book-open"></i>
           </button>
@@ -133,6 +145,16 @@
           >
             <i class="fa-solid fa-pen-nib sm:mr-1"></i><span class="hidden sm:inline">관리</span>
           </button>
+          <div
+            id="mobileVersionMenu"
+            class="hidden md:hidden absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl border border-sand shadow-xl py-1.5 z-50"
+          >
+            <div class="px-3.5 py-1.5 border-b border-sand/70 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500">큐레이션 버전 선택</span>
+              <i class="fa-solid fa-layer-group text-[11px] text-gold"></i>
+            </div>
+            <div id="mobileVersionMenuList" class="py-1 max-h-64 overflow-y-auto"></div>
+          </div>
         </nav>
 
         <!-- 암호 및 안내 설정 버튼 -->
@@ -152,21 +174,9 @@
   ========================================================== -->
   <main id="memberPageView" class="flex-1">
     <!-- 히어로 배너 섹션 -->
-    <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-8 sm:py-14">
+    <section class="relative overflow-hidden bg-gradient-to-b from-gold-pale/70 via-ivory to-ivory border-b border-sand/70 py-10 sm:py-14">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
         <div class="flex-1 min-w-0 max-w-2xl">
-          <!-- 모바일 전용 버전 선택 (홈 상단) -->
-          <div class="md:hidden mb-4 flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 shrink-0">
-              <i class="fa-solid fa-layer-group text-gold"></i>버전
-            </span>
-            <select
-              id="mobileVersionSelect"
-              onchange="setCurrentVersion(this.value)"
-              title="북큐레이션 버전 선택"
-              class="px-3 py-1.5 rounded-xl bg-white border border-sand text-xs font-bold text-navy focus:outline-none focus:border-gold shadow-2xs max-w-[200px]"
-            ></select>
-          </div>
           <h2 class="font-serif-kr font-bold text-navy leading-snug mb-4 break-keep">
             <span id="heroTitlePrefix" class="block text-lg sm:text-2xl font-semibold">내일교회 목회자들이 성도님께 권하는</span>
             <span id="heroVersionLabel" class="block text-3xl sm:text-5xl font-extrabold text-gold mt-1">2027 신년 추천 도서</span>
@@ -2568,6 +2578,49 @@
       }
     }
 
+    function toggleMobileVersionMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('mobileVersionMenu');
+      const btn = document.getElementById('mobileVersionBtn');
+      if (!menu) return;
+      const willOpen = menu.classList.contains('hidden');
+      if (willOpen) {
+        menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMobileVersionMenu();
+      }
+    }
+
+    function closeMobileVersionMenu() {
+      const menu = document.getElementById('mobileVersionMenu');
+      const btn = document.getElementById('mobileVersionBtn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function selectMobileVersion(versionId) {
+      closeMobileVersionMenu();
+      setCurrentVersion(versionId);
+      const memberView = document.getElementById('memberPageView');
+      if (memberView && memberView.classList.contains('hidden')) {
+        switchPageMode('member');
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('mobileVersionMenu');
+      const btn = document.getElementById('mobileVersionBtn');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        closeMobileVersionMenu();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMobileVersionMenu();
+    });
+
     function getCurrentVersionObj() {
       return curationVersions.find(v => v.id === currentVersionId) || curationVersions[0] || DEFAULT_VERSIONS[0];
     }
@@ -2603,10 +2656,31 @@
         headerSelect.value = currentVersionId;
       }
 
-      const mobileSelect = document.getElementById('mobileVersionSelect');
-      if (mobileSelect) {
-        mobileSelect.innerHTML = versionOptionsHTML;
-        mobileSelect.value = currentVersionId;
+      const mobileMenuList = document.getElementById('mobileVersionMenuList');
+      if (mobileMenuList) {
+        mobileMenuList.innerHTML = curationVersions.map(v => {
+          const active = v.id === currentVersionId;
+          return `
+            <button
+              type="button"
+              onclick="selectMobileVersion('${escapeHTML(v.id)}')"
+              class="w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between gap-2 transition ${
+                active
+                  ? 'bg-gold-pale/70 text-navy font-bold'
+                  : 'text-slate-700 font-medium hover:bg-ivory'
+              }"
+            >
+              <span class="truncate">${escapeHTML(v.label)}</span>
+              ${active ? '<i class="fa-solid fa-check text-gold shrink-0"></i>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const mobileVerBtn = document.getElementById('mobileVersionBtn');
+      if (mobileVerBtn) {
+        const currentLabel = currentVer ? currentVer.label : '';
+        mobileVerBtn.title = currentLabel ? `버전 선택 (현재: ${currentLabel})` : '북큐레이션 버전 선택';
       }
 
       const pastorSelect = document.getElementById('pastorVersionSelect');
@@ -3143,14 +3217,17 @@
       const settingsView = document.getElementById('settingsPageView');
       const navMemberBtn = document.getElementById('navMemberBtn');
       const navPastorBtn = document.getElementById('navPastorBtn');
+      const mobileVersionBtn = document.getElementById('mobileVersionBtn');
 
+      closeMobileVersionMenu();
       memberView.classList.add('hidden');
       pastorView.classList.add('hidden');
       if (settingsView) settingsView.classList.add('hidden');
 
       if (mode === 'settings' && isSettingsAuthenticated) {
         if (settingsView) settingsView.classList.remove('hidden');
-        navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        navMemberBtn.className = 'hidden md:inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        if (mobileVersionBtn) mobileVersionBtn.className = 'md:hidden inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-navy';
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
         const noticeInput = document.getElementById('settingsNoticeInput');
         if (noticeInput) noticeInput.value = adminNotice;
@@ -3167,12 +3244,14 @@
       } else if (mode === 'pastor') {
         pastorView.classList.remove('hidden');
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
-        navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        navMemberBtn.className = 'hidden md:inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
+        if (mobileVersionBtn) mobileVersionBtn.className = 'md:hidden inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-navy';
         updatePastorPageAuthUI();
         renderAdminNotice();
       } else {
         memberView.classList.remove('hidden');
-        navMemberBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
+        navMemberBtn.className = 'hidden md:inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-2xs';
+        if (mobileVersionBtn) mobileVersionBtn.className = 'md:hidden inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-navy text-white shadow-2xs';
         navPastorBtn.className = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-navy';
         renderAll();
       }
